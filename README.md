@@ -55,12 +55,13 @@ We follow Scrum over 14 weeks in three stages.
 | Stage | Sprints | Dates | Status |
 |---|---|---|---|
 | 1. Plan & Design | Sprint 0 | until 13 Nov 2026 | Done |
-| 2. Develop | Sprints 1 to 3 | 14 Nov to 25 Dec 2026 | Next |
+| 2. Develop | Sprints 1 to 3 | 14 Nov to 25 Dec 2026 | In progress |
 | 3. Test & Deliver | Sprints 4 and 5 | 26 Dec 2026 to 22 Jan 2027 | |
 
 The full requirements, screen designs, data model and API design are in the
 [Phase 1 report](docs/Noor_Al-Iman_Phase1_Report.pdf). Tasks are tracked as GitHub Issues
-(T001 is issue #1, and so on) on the project board.
+on the project board. Who works on each task, and its pull request, is listed in the
+[work plan](docs/WORK_PLAN.md).
 
 ## How we work
 
