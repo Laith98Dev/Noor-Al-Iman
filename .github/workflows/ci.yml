@@ -50,6 +50,18 @@ jobs:
   api:
     name: PHP API
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     steps:
       - uses: actions/checkout@v4
 
@@ -75,6 +87,23 @@ jobs:
         if: steps.exists.outputs.found == 'true'
         working-directory: api
         run: find src public routes -name "*.php" -print0 | xargs -0 -r -n1 php -l
+
+      - name: Load test database
+        if: steps.exists.outputs.found == 'true' && hashFiles('api/phpunit.xml') != ''
+        working-directory: api
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot < database/schema.sql
+          if [ -f database/seed.sql ]; then mysql -h 127.0.0.1 -uroot -proot noor_al_iman < database/seed.sql; fi
+          {
+            echo "APP_ENV=testing"
+            echo "DB_HOST=127.0.0.1"
+            echo "DB_PORT=3306"
+            echo "DB_NAME=noor_al_iman"
+            echo "DB_USER=root"
+            echo "DB_PASS=root"
+            echo "JWT_SECRET=ci_only_secret_$(openssl rand -hex 32)"
+            echo "JWT_TTL_HOURS=12"
+          } > .env.testing
 
       - name: Unit tests
         if: steps.exists.outputs.found == 'true' && hashFiles('api/phpunit.xml') != ''
