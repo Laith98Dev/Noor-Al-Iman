@@ -7,6 +7,7 @@ namespace App;
 use App\Config\Database;
 use App\Config\Settings;
 use App\Repositories\AccessRepository;
+use App\Repositories\AttendanceRepository;
 use App\Repositories\AuthRepository;
 use App\Repositories\ClassroomRepository;
 use App\Repositories\DashboardRepository;
@@ -22,6 +23,7 @@ final class Services
     public readonly Tokens $tokens;
     public readonly Access $access;
     public readonly AuthRepository $auth;
+    public readonly AttendanceRepository $attendance;
     public readonly ClassroomRepository $classrooms;
     public readonly DashboardRepository $dashboard;
     public readonly LookupRepository $lookups;
@@ -34,6 +36,7 @@ final class Services
         $this->tokens = new Tokens($settings);
         $this->access = new Access(new AccessRepository($this->db));
         $this->auth = new AuthRepository($this->db);
+        $this->attendance = new AttendanceRepository($this->db);
         $this->classrooms = new ClassroomRepository($this->db);
         $this->dashboard = new DashboardRepository($this->db);
         $this->lookups = new LookupRepository($this->db);
