@@ -54,7 +54,7 @@ final class AttendanceTest extends ApiTestCase
     {
         $token = $this->login("teacher");
         [$futureStatus, $future] = $this->call("PUT", "/classrooms/1/attendance", [
-            "date" => "2026-12-21",
+            "date" => date("Y-m-d", strtotime("+2 days")),
             "records" => [["student_id" => 7, "status" => "Present"]],
         ], $token);
         [$studentStatus, $student] = $this->call("PUT", "/classrooms/1/attendance", [
