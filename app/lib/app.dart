@@ -12,11 +12,13 @@ import 'data/repositories/auth_repository.dart';
 import 'data/repositories/classroom_repository.dart';
 import 'data/repositories/lookup_repository.dart';
 import 'data/repositories/report_repository.dart';
+import 'data/repositories/student_repository.dart';
 import 'providers/attendance_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/classroom_provider.dart';
 import 'providers/lookup_provider.dart';
 import 'providers/report_provider.dart';
+import 'providers/student_provider.dart';
 import 'providers/theme_provider.dart';
 
 /// Composition root: creates the shared services once and registers every provider.
@@ -68,6 +70,9 @@ class _NoorAppState extends State<NoorApp> {
         ),
         ChangeNotifierProvider(
           create: (_) => ReportProvider(ReportRepository(widget.api)),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => StudentProvider(StudentRepository(widget.api)),
         ),
       ],
       child: Consumer<ThemeProvider>(
