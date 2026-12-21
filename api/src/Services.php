@@ -11,7 +11,9 @@ use App\Repositories\AttendanceRepository;
 use App\Repositories\AuthRepository;
 use App\Repositories\ClassroomRepository;
 use App\Repositories\DashboardRepository;
+use App\Repositories\GiftRepository;
 use App\Repositories\LookupRepository;
+use App\Repositories\MemorizationRepository;
 use App\Repositories\ReportRepository;
 use App\Repositories\StudentRepository;
 use App\Support\Access;
@@ -26,7 +28,9 @@ final class Services
     public readonly AttendanceRepository $attendance;
     public readonly ClassroomRepository $classrooms;
     public readonly DashboardRepository $dashboard;
+    public readonly GiftRepository $gifts;
     public readonly LookupRepository $lookups;
+    public readonly MemorizationRepository $memorization;
     public readonly ReportRepository $reports;
     public readonly StudentRepository $students;
 
@@ -39,7 +43,9 @@ final class Services
         $this->attendance = new AttendanceRepository($this->db);
         $this->classrooms = new ClassroomRepository($this->db);
         $this->dashboard = new DashboardRepository($this->db);
+        $this->gifts = new GiftRepository($this->db);
         $this->lookups = new LookupRepository($this->db);
+        $this->memorization = new MemorizationRepository($this->db);
         $this->reports = new ReportRepository($this->db);
         $this->students = new StudentRepository($this->db);
     }

@@ -6,8 +6,10 @@ use App\Controllers\AuthController;
 use App\Controllers\AttendanceController;
 use App\Controllers\ClassroomController;
 use App\Controllers\DashboardController;
+use App\Controllers\GiftController;
 use App\Controllers\HealthController;
 use App\Controllers\LookupController;
+use App\Controllers\MemorizationController;
 use App\Controllers\ReportController;
 use App\Controllers\StudentController;
 use App\Middleware\AuthMiddleware;
@@ -23,6 +25,8 @@ return function (App $app, Services $s): void {
     $attendance = new AttendanceController($s->attendance, $s->access);
     $dashboard = new DashboardController($s->dashboard, $s->classrooms);
     $lookups = new LookupController($s->lookups);
+    $gifts = new GiftController($s->gifts, $s->access);
+    $memorization = new MemorizationController($s->memorization, $s->access);
     $students = new StudentController($s->students, $s->access);
     $classrooms = new ClassroomController($s->classrooms, $s->students, $s->access);
     $reports = new ReportController($s->reports);
@@ -30,11 +34,11 @@ return function (App $app, Services $s): void {
     $admin = new RoleMiddleware(["admin"]);
     $staff = new RoleMiddleware(["admin", "supervisor"]);
 
-    $app->group("/api", function (RouteCollectorProxy $api) use ($s, $health, $auth, $attendance, $dashboard, $lookups, $students, $classrooms, $reports, $admin, $staff): void {
+    $app->group("/api", function (RouteCollectorProxy $api) use ($s, $health, $auth, $attendance, $dashboard, $lookups, $gifts, $memorization, $students, $classrooms, $reports, $admin, $staff): void {
         $api->get("/health", [$health, "show"]);
         $api->post("/auth/login", [$auth, "login"])->add(new LoginRateLimit(sys_get_temp_dir() . DIRECTORY_SEPARATOR . "noor_api"));
 
-        $api->group("", function (RouteCollectorProxy $r) use ($auth, $attendance, $dashboard, $lookups, $students, $classrooms, $reports, $admin, $staff): void {
+        $api->group("", function (RouteCollectorProxy $r) use ($auth, $attendance, $dashboard, $lookups, $gifts, $memorization, $students, $classrooms, $reports, $admin, $staff): void {
             $r->get("/auth/me", [$auth, "me"]);
             $r->post("/auth/change-password", [$auth, "changePassword"]);
 
@@ -44,10 +48,17 @@ return function (App $app, Services $s): void {
             $r->get("/supervisors", [$lookups, "supervisors"])->add($admin);
             $r->get("/curricula", [$lookups, "curricula"]);
             $r->post("/curricula", [$lookups, "createCurriculum"])->add($admin);
+            $r->get("/surahs", [$memorization, "surahs"]);
+            $r->get("/gift-types", [$gifts, "types"]);
+            $r->post("/gift-types", [$gifts, "createType"])->add($admin);
 
             $r->get("/students", [$students, "index"]);
             $r->get("/students/unassigned", [$students, "unassigned"])->add($admin);
             $r->get("/students/{id:[0-9]+}/attendance", [$attendance, "studentHistory"]);
+            $r->get("/students/{id:[0-9]+}/memorization", [$memorization, "index"]);
+            $r->post("/students/{id:[0-9]+}/memorization", [$memorization, "store"]);
+            $r->get("/students/{id:[0-9]+}/gifts", [$gifts, "index"]);
+            $r->post("/students/{id:[0-9]+}/gifts", [$gifts, "store"]);
             $r->get("/students/{id:[0-9]+}", [$students, "show"]);
             $r->post("/students", [$students, "store"])->add($admin);
             $r->put("/students/{id:[0-9]+}", [$students, "update"])->add($admin);
