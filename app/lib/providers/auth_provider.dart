@@ -55,8 +55,23 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> changePassword(String oldPassword, String newPassword) =>
-      _repo.changePassword(oldPassword, newPassword);
+  Future<bool> changePassword(String oldPassword, String newPassword) async {
+    isLoading = true;
+    errorMessage = null;
+    fieldErrors = {};
+    notifyListeners();
+    try {
+      await _repo.changePassword(oldPassword, newPassword);
+      return true;
+    } on ApiException catch (error) {
+      errorMessage = error.message;
+      fieldErrors = error.fields;
+      return false;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> logout() async {
     await _repo.logout();
