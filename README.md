@@ -15,7 +15,7 @@ The app has three roles, and each user only sees the functions of their role.
 
 | Role | Main tasks |
 |---|---|
-| **Admin** | Manage students, staff, classrooms and the gift catalog, enroll students in classrooms |
+| **Admin** | Manage students, classrooms, curricula and the gift catalog, enroll students in classrooms |
 | **Teacher** | Take daily attendance, record memorized verses with an evaluation, give gifts |
 | **Supervisor** | Follow the classrooms they supervise through reports and student profiles |
 
@@ -55,7 +55,7 @@ We follow Scrum over 14 weeks in three stages.
 | Stage | Sprints | Dates | Status |
 |---|---|---|---|
 | 1. Plan & Design | Sprint 0 | until 13 Nov 2026 | Done |
-| 2. Develop | Sprints 1 to 3 | 14 Nov to 25 Dec 2026 | In progress |
+| 2. Develop | Sprints 1 to 3 | 14 Nov to 25 Dec 2026 | Done |
 | 3. Test & Deliver | Sprints 4 and 5 | 26 Dec 2026 to 22 Jan 2027 | |
 
 The full requirements, screen designs, data model and API design are in the
@@ -71,7 +71,59 @@ on the project board. Who works on each task, and its pull request, is listed in
 
 ## Getting started
 
-Set-up steps for the app and the API will be added during Stage 2, as each part is built.
+You need Flutter 3.50 or newer, PHP 8.2 or newer with the `pdo_mysql` extension, Composer
+and MySQL 8.
+
+**1. Create the database**
+
+```bash
+cd api
+mysql -u root -p -e "source database/schema.sql"
+mysql -u root -p noor_al_iman -e "source database/seed.sql"
+```
+
+**2. Run the API**
+
+Copy `.env.example` to `.env`, then set your MySQL user and password and a random
+`JWT_SECRET` of at least 32 characters.
+
+```bash
+composer install
+php -S 0.0.0.0:8080 -t public
+```
+
+Open `http://localhost:8080/api/health` to check that it is running.
+
+**3. Run the app**
+
+In a second terminal, with an Android emulator open:
+
+```bash
+cd app
+flutter pub get
+flutter run
+```
+
+To use a real phone or Windows, see the [app README](app/README.md).
+
+### Demo accounts
+
+These accounts come from `seed.sql` and are only for testing.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@nooraliman.jo` | `admin123` |
+| Teacher | `teacher1@nooraliman.jo` | `teacher123` |
+| Supervisor | `supervisor1@nooraliman.jo` | `super123` |
+
+### Tests
+
+```bash
+cd app && flutter analyze && flutter test
+cd api && vendor/bin/phpunit
+```
+
+The API tests use the demo database. GitHub Actions runs the same checks on every pull request.
 
 ## Team
 
