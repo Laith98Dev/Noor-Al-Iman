@@ -27,10 +27,8 @@ class StatusChip extends StatelessWidget {
       decoration: ShapeDecoration(color: bg, shape: const StadiumBorder()),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: fg,
-          fontWeight: FontWeight.w600,
-        ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: fg, fontWeight: FontWeight.w600),
       ),
     );
   }

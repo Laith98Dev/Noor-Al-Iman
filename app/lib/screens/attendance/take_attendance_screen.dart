@@ -238,9 +238,8 @@ class _SavedBanner extends StatelessWidget {
           Expanded(
             child: Text(
               AttendanceStrings.alreadySaved,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(color: tokens.success),
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(color: tokens.success),
             ),
           ),
         ],

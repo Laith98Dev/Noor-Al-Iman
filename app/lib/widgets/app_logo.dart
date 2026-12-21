@@ -38,9 +38,8 @@ class AppLogo extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             AppStrings.appName,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: onHero ? tokens.onHero : scheme.onSurface,
-            ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: onHero ? tokens.onHero : scheme.onSurface),
           ),
         ],
       ],

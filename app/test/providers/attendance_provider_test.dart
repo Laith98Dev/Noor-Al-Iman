@@ -57,9 +57,8 @@ void main() {
 
   test('marks all students and saves a complete sheet', () async {
     when(() => repository.classroom(1)).thenAnswer((_) async => classroom);
-    when(
-      () => repository.classroomDay(1, '2026-11-09'),
-    ).thenAnswer((_) async => sheet);
+    when(() => repository.classroomDay(1, '2026-11-09'))
+        .thenAnswer((_) async => sheet);
     when(() => repository.saveDay(1, any())).thenAnswer((_) async => sheet);
 
     await provider.load(1, '2026-11-09');
@@ -72,9 +71,8 @@ void main() {
 
   test('save exposes API validation errors', () async {
     when(() => repository.classroom(1)).thenAnswer((_) async => classroom);
-    when(
-      () => repository.classroomDay(1, '2026-11-09'),
-    ).thenAnswer((_) async => sheet);
+    when(() => repository.classroomDay(1, '2026-11-09'))
+        .thenAnswer((_) async => sheet);
     when(() => repository.saveDay(1, any())).thenThrow(
       ApiException(
         code: 'VALIDATION_FAILED',

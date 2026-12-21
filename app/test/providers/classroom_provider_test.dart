@@ -36,9 +36,8 @@ void main() {
     });
 
     test('loads classrooms', () async {
-      when(
-        () => repo.getClassrooms(),
-      ).thenAnswer((_) async => [_room(1), _room(2)]);
+      when(() => repo.getClassrooms())
+          .thenAnswer((_) async => [_room(1), _room(2)]);
 
       await provider.loadClassrooms();
 
@@ -64,9 +63,8 @@ void main() {
 
     test('enroll reloads the details on success', () async {
       when(() => repo.enroll(1, [7])).thenAnswer((_) async {});
-      when(
-        () => repo.getClassroom(1),
-      ).thenAnswer((_) async => _room(1, enrolled: 4));
+      when(() => repo.getClassroom(1))
+          .thenAnswer((_) async => _room(1, enrolled: 4));
       when(() => repo.getStudents(1)).thenAnswer((_) async => []);
 
       expect(await provider.enroll(1, [7]), isTrue);

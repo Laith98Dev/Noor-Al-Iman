@@ -24,18 +24,16 @@ void main() {
   });
 
   test('loads reports for the selected range', () async {
-    when(
-      () => repository.load(from: '2026-12-01', to: '2026-12-20'),
-    ).thenAnswer((_) async => report);
+    when(() => repository.load(from: '2026-12-01', to: '2026-12-20'))
+        .thenAnswer((_) async => report);
 
     await provider.load(from: '2026-12-01', to: '2026-12-20');
 
     expect(provider.isLoading, isFalse);
     expect(provider.errorMessage, isNull);
     expect(provider.report?.memorizationCount, 58);
-    verify(
-      () => repository.load(from: '2026-12-01', to: '2026-12-20'),
-    ).called(1);
+    verify(() => repository.load(from: '2026-12-01', to: '2026-12-20'))
+        .called(1);
   });
 
   test('keeps the API error message', () async {
