@@ -34,6 +34,7 @@ class StudentStrings {
   static String idLine(int id) => 'ID $id';
   static String classLine(String name) => 'Class $name';
   static String ageLine(int age) => 'Age $age';
+  static String lastSurah(String name) => 'Last: $name';
   static const active = 'Active';
   static const inactive = 'Inactive';
   static const surahs = 'Surahs';

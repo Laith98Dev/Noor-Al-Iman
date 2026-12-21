@@ -10,14 +10,21 @@ import 'core/theme/app_theme.dart';
 import 'data/repositories/attendance_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/classroom_repository.dart';
+import 'data/repositories/dashboard_repository.dart';
+import 'data/repositories/gift_repository.dart';
 import 'data/repositories/lookup_repository.dart';
+import 'data/repositories/memorization_repository.dart';
 import 'data/repositories/report_repository.dart';
 import 'data/repositories/student_repository.dart';
 import 'providers/attendance_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/classroom_provider.dart';
+import 'providers/dashboard_provider.dart';
+import 'providers/gift_provider.dart';
 import 'providers/lookup_provider.dart';
+import 'providers/memorization_provider.dart';
 import 'providers/report_provider.dart';
+import 'providers/student_history_provider.dart';
 import 'providers/student_provider.dart';
 import 'providers/theme_provider.dart';
 
@@ -35,6 +42,7 @@ class NoorApp extends StatefulWidget {
 class _NoorAppState extends State<NoorApp> {
   late final AuthProvider _auth;
   late final ThemeProvider _theme;
+  late final DashboardProvider _dashboard;
   late final GoRouter _router;
 
   @override
@@ -43,6 +51,7 @@ class _NoorAppState extends State<NoorApp> {
     _auth = AuthProvider(AuthRepository(widget.api, widget.storage))..restore();
     widget.api.onUnauthorized = _auth.onUnauthorized;
     _theme = ThemeProvider(widget.storage)..load();
+    _dashboard = DashboardProvider(DashboardRepository(widget.api));
     _router = buildRouter(_auth);
   }
 
@@ -59,6 +68,7 @@ class _NoorAppState extends State<NoorApp> {
         Provider<ApiClient>.value(value: widget.api),
         ChangeNotifierProvider.value(value: _auth),
         ChangeNotifierProvider.value(value: _theme),
+        ChangeNotifierProvider.value(value: _dashboard),
         ChangeNotifierProvider(
           create: (_) => ClassroomProvider(ClassroomRepository(widget.api)),
         ),
@@ -73,6 +83,17 @@ class _NoorAppState extends State<NoorApp> {
         ),
         ChangeNotifierProvider(
           create: (_) => StudentProvider(StudentRepository(widget.api)),
+        ),
+        ChangeNotifierProvider(
+          create: (_) =>
+              MemorizationProvider(MemorizationRepository(widget.api)),
+        ),
+        ChangeNotifierProvider(
+          create: (_) =>
+              StudentHistoryProvider(AttendanceRepository(widget.api)),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => GiftProvider(GiftRepository(widget.api)),
         ),
       ],
       child: Consumer<ThemeProvider>(
