@@ -210,6 +210,8 @@ class _StudentTile extends StatelessWidget {
       if (student.classroom != null)
         StudentStrings.classLine(student.classroom!.name),
       if (!student.isActive) StudentStrings.inactive,
+      if (student.lastMemorization != null)
+        StudentStrings.lastSurah(student.lastMemorization!.surahName),
     ];
     return PersonTile(
       initials: student.initials,
