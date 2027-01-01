@@ -9,20 +9,20 @@ class ConfirmDialog extends StatelessWidget {
     super.key,
     required this.title,
     required this.message,
-    this.confirmLabel = AppStrings.confirm,
+    this.confirmLabel,
     this.danger = false,
   });
 
   final String title;
   final String message;
-  final String confirmLabel;
+  final String? confirmLabel;
   final bool danger;
 
   static Future<bool> show(
     BuildContext context, {
     required String title,
     required String message,
-    String confirmLabel = AppStrings.confirm,
+    String? confirmLabel,
     bool danger = false,
   }) async {
     final result = await showDialog<bool>(
@@ -56,7 +56,7 @@ class ConfirmDialog extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: AppButton(
-                label: confirmLabel,
+                label: confirmLabel ?? AppStrings.confirm,
                 variant: danger
                     ? AppButtonVariant.danger
                     : AppButtonVariant.primary,

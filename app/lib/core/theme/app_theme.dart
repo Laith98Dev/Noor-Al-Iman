@@ -179,6 +179,12 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      // A soft tinted ripple instead of the default grey wash, which stayed
+      // on cards and made filled buttons flash pale after a tap.
+      splashFactory: InkRipple.splashFactory,
+      splashColor: primary.withValues(alpha: 0.12),
+      highlightColor: Colors.transparent,
+      hoverColor: primary.withValues(alpha: 0.04),
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
       textTheme: textTheme,
@@ -214,6 +220,7 @@ class AppTheme {
         prefixIconColor: muted,
         suffixIconColor: muted,
         errorStyle: AppTextStyles.caption.copyWith(color: error),
+        errorMaxLines: 2,
         helperStyle: AppTextStyles.caption.copyWith(color: muted),
         border: inputBorder(border, 1),
         enabledBorder: inputBorder(border, 1),

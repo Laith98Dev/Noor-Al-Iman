@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/data_labels.dart';
 import '../../../core/constants/history_strings.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -42,7 +43,7 @@ class _ProgressTabState extends State<ProgressTab> {
       hasData: records.isNotEmpty,
       onRetry: _load,
       builder: (_) => records.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.menu_book_outlined,
               message: HistoryStrings.noProgress,
             )
@@ -108,7 +109,7 @@ class _RecordRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    HistoryStrings.surah(record.surahName),
+                    HistoryStrings.surah(DataLabels.surah(record.surahName)),
                     style: textTheme.titleMedium,
                   ),
                   Text(
@@ -151,7 +152,7 @@ class EvaluationChip extends StatelessWidget {
       alignment: AlignmentDirectional.center,
       decoration: ShapeDecoration(color: bg, shape: const StadiumBorder()),
       child: Text(
-        evaluation,
+        DataLabels.evaluation(evaluation),
         style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: fg, fontWeight: FontWeight.w600),
       ),

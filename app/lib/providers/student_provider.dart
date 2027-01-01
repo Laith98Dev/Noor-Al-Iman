@@ -40,6 +40,9 @@ class StudentProvider extends ChangeNotifier {
 
   List<StudentSummary> _allLoaded = [];
 
+  /// Every student the user can see, ignoring the search. Used by the teacher home.
+  List<StudentSummary> get all => _allLoaded;
+
   List<StudentSummary> get visible => classroomFilter == null
       ? students
       : students.where((s) => s.classroom?.id == classroomFilter).toList();
@@ -57,6 +60,28 @@ class StudentProvider extends ChangeNotifier {
       isLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Loads the full list without touching the Students tab's search.
+  Future<void> loadAll() async {
+    try {
+      _allLoaded = await _repo.list();
+      if (search.trim().isEmpty) students = _allLoaded;
+      notifyListeners();
+    } on ApiException catch (e) {
+      errorMessage = e.message;
+      notifyListeners();
+    }
+  }
+
+  /// Opens the Students tab on one classroom, with no search.
+  void showClassroom(int id) {
+    classroomFilter = id;
+    if (search.isNotEmpty) {
+      search = '';
+      students = _allLoaded;
+    }
+    notifyListeners();
   }
 
   void setSearch(String value) {

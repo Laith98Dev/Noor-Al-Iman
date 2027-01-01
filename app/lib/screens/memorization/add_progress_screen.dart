@@ -34,6 +34,7 @@ class _AddProgressScreenState extends State<AddProgressScreen> {
   final _notesController = TextEditingController();
   DateTime _date = AppDates.today();
   Surah? _surah;
+  bool _surahMissing = false;
   String? _evaluation;
 
   @override
@@ -59,7 +60,11 @@ class _AddProgressScreenState extends State<AddProgressScreen> {
       builder: (_) => _SurahPicker(selected: _surah),
     );
     if (selected != null && mounted) {
-      setState(() => _surah = selected);
+      setState(() {
+        _surah = selected;
+        _surahMissing = false;
+      });
+      context.read<MemorizationProvider>().clearFieldError('surah_name');
       _formKey.currentState?.validate();
     }
   }
@@ -71,12 +76,15 @@ class _AddProgressScreenState extends State<AddProgressScreen> {
       firstDate: DateTime(2000),
       lastDate: AppDates.today(),
     );
-    if (selected != null) setState(() => _date = selected);
+    if (selected != null && mounted) {
+      setState(() => _date = selected);
+      context.read<MemorizationProvider>().clearFieldError('date');
+    }
   }
 
   String? _verseValidator(String? value, {required bool isToVerse}) {
     final selectedSurah = _surah;
-    if (selectedSurah == null) return ProgressStrings.selectSurah;
+    if (selectedSurah == null) return Validators.required(value);
     final basic = Validators.intInRange(value, 1, selectedSurah.verses);
     if (basic != null) {
       final number = int.tryParse(value?.trim() ?? '');
@@ -93,7 +101,9 @@ class _AddProgressScreenState extends State<AddProgressScreen> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate() || _surah == null) return;
+    final formOk = _formKey.currentState!.validate();
+    if (_surah == null) setState(() => _surahMissing = true);
+    if (!formOk || _surah == null) return;
     final provider = context.read<MemorizationProvider>();
     final record = await provider.add(
       widget.studentId,
@@ -110,9 +120,8 @@ class _AddProgressScreenState extends State<AddProgressScreen> {
     );
     if (!mounted) return;
     if (record != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(ProgressStrings.progressSaved)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ProgressStrings.progressSaved)));
       context.pop();
     } else {
       _formKey.currentState!.validate();
@@ -124,7 +133,7 @@ class _AddProgressScreenState extends State<AddProgressScreen> {
     final students = context.watch<StudentProvider>();
     final progress = context.watch<MemorizationProvider>();
     return Scaffold(
-      appBar: AppBar(title: const Text(ProgressStrings.title)),
+      appBar: AppBar(title: Text(ProgressStrings.title)),
       body: AsyncBody(
         isLoading: students.isLoadingCurrent,
         errorMessage: students.currentError,
@@ -135,6 +144,7 @@ class _AddProgressScreenState extends State<AddProgressScreen> {
           formKey: _formKey,
           student: students.current!,
           surah: _surah,
+          surahMissing: _surahMissing,
           date: _date,
           evaluation: _evaluation,
           fromController: _fromController,
@@ -146,6 +156,7 @@ class _AddProgressScreenState extends State<AddProgressScreen> {
           onChooseDate: _chooseDate,
           onEvaluationChanged: (value) => setState(() => _evaluation = value),
           verseValidator: _verseValidator,
+          onFieldChanged: progress.clearFieldError,
           onSave: _save,
         ),
       ),
@@ -158,6 +169,7 @@ class _ProgressForm extends StatelessWidget {
     required this.formKey,
     required this.student,
     required this.surah,
+    required this.surahMissing,
     required this.date,
     required this.evaluation,
     required this.fromController,
@@ -169,12 +181,14 @@ class _ProgressForm extends StatelessWidget {
     required this.onChooseDate,
     required this.onEvaluationChanged,
     required this.verseValidator,
+    required this.onFieldChanged,
     required this.onSave,
   });
 
   final GlobalKey<FormState> formKey;
   final Student student;
   final Surah? surah;
+  final bool surahMissing;
   final DateTime date;
   final String? evaluation;
   final TextEditingController fromController;
@@ -186,6 +200,7 @@ class _ProgressForm extends StatelessWidget {
   final VoidCallback onChooseDate;
   final ValueChanged<String?> onEvaluationChanged;
   final String? Function(String?, {required bool isToVerse}) verseValidator;
+  final ValueChanged<String> onFieldChanged;
   final VoidCallback onSave;
 
   @override
@@ -205,11 +220,14 @@ class _ProgressForm extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xl),
                   _SurahField(
                     surah: surah,
-                    errorText: fieldErrors['surah_name'],
+                    errorText:
+                        fieldErrors['surah_name'] ??
+                        (surahMissing ? ProgressStrings.selectSurah : null),
                     onTap: onChooseSurah,
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: AppTextField(
@@ -219,7 +237,10 @@ class _ProgressForm extends StatelessWidget {
                           validator: (value) =>
                               verseValidator(value, isToVerse: false),
                           errorText: fieldErrors['from_verse'],
-                          onChanged: (_) => formKey.currentState?.validate(),
+                          onChanged: (_) {
+                            onFieldChanged('from_verse');
+                            formKey.currentState?.validate();
+                          },
                         ),
                       ),
                       const SizedBox(width: AppSpacing.lg),
@@ -231,7 +252,10 @@ class _ProgressForm extends StatelessWidget {
                           validator: (value) =>
                               verseValidator(value, isToVerse: true),
                           errorText: fieldErrors['to_verse'],
-                          onChanged: (_) => formKey.currentState?.validate(),
+                          onChanged: (_) {
+                            onFieldChanged('to_verse');
+                            formKey.currentState?.validate();
+                          },
                         ),
                       ),
                     ],
@@ -326,7 +350,7 @@ class _SurahField extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const FieldLabel(ProgressStrings.surah),
+      FieldLabel(ProgressStrings.surah),
       const SizedBox(height: 6),
       InkWell(
         onTap: onTap,
@@ -340,7 +364,7 @@ class _SurahField extends StatelessWidget {
           child: Text(
             surah == null
                 ? ProgressStrings.chooseSurah
-                : ProgressStrings.surahDisplay(surah!.name, surah!.verses),
+                : ProgressStrings.surahDisplay(surah!.label, surah!.verses),
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: surah == null
                   ? Theme.of(context).colorScheme.onSurfaceVariant
@@ -368,7 +392,7 @@ class _DateField extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const FieldLabel(ProgressStrings.date),
+      FieldLabel(ProgressStrings.date),
       const SizedBox(height: 6),
       InkWell(
         onTap: onTap,
@@ -396,10 +420,10 @@ class _EvaluationSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel(ProgressStrings.evaluation),
+        FieldLabel(ProgressStrings.evaluation),
         const SizedBox(height: 6),
         SegmentedPicker<String>(
-          options: const [
+          options: [
             ('Weak', ProgressStrings.weak),
             ('Good', ProgressStrings.good),
             ('Very good', ProgressStrings.veryGood),
@@ -425,7 +449,11 @@ class _SurahPickerState extends State<_SurahPicker> {
   @override
   Widget build(BuildContext context) {
     final matches = surahs
-        .where((item) => item.name.toLowerCase().contains(_query.toLowerCase()))
+        .where(
+          (item) =>
+              item.name.toLowerCase().contains(_query.toLowerCase()) ||
+              item.arabicName.contains(_query.trim()),
+        )
         .toList();
     return SafeArea(
       child: SizedBox(
@@ -452,7 +480,7 @@ class _SurahPickerState extends State<_SurahPicker> {
               const SizedBox(height: AppSpacing.lg),
               TextField(
                 onChanged: (value) => setState(() => _query = value),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   prefixIcon: Icon(Icons.search_rounded),
                   hintText: ProgressStrings.searchSurahs,
                 ),
@@ -469,7 +497,7 @@ class _SurahPickerState extends State<_SurahPicker> {
                       leading: CircleAvatar(
                         child: Text(item.number.toString()),
                       ),
-                      title: Text(item.name),
+                      title: Text(item.label),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

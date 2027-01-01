@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/data_labels.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/gift_strings.dart';
 import '../../core/theme/app_spacing.dart';
@@ -46,7 +47,7 @@ class _GiftCatalogScreenState extends State<GiftCatalogScreen> {
     final isAdmin = context.watch<AuthProvider>().role == UserRole.admin;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(GiftStrings.catalog)),
+      appBar: AppBar(title: Text(GiftStrings.catalog)),
       floatingActionButton: isAdmin
           ? FloatingActionButton(
               tooltip: GiftStrings.newGift,
@@ -60,7 +61,7 @@ class _GiftCatalogScreenState extends State<GiftCatalogScreen> {
         hasData: provider.types.isNotEmpty,
         onRetry: provider.loadTypes,
         builder: (_) => provider.types.isEmpty
-            ? const EmptyState(
+            ? EmptyState(
                 icon: Icons.card_giftcard_rounded,
                 message: GiftStrings.emptyCatalog,
               )
@@ -91,7 +92,9 @@ class _GiftCatalogScreenState extends State<GiftCatalogScreen> {
                                 name: provider.types[i].name,
                                 size: 44,
                               ),
-                              title: Text(provider.types[i].name),
+                              title: Text(
+                                DataLabels.gift(provider.types[i].name),
+                              ),
                               subtitle: Text(
                                 GiftStrings.givenTimes(
                                   provider.types[i].timesGiven,
@@ -130,7 +133,7 @@ class _NewGiftDialogState extends State<_NewGiftDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text(GiftStrings.newGift),
+      title: Text(GiftStrings.newGift),
       content: Form(
         key: _formKey,
         child: AppTextField(
@@ -143,15 +146,16 @@ class _NewGiftDialogState extends State<_NewGiftDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(AppStrings.cancel),
+          child: Text(AppStrings.cancel),
         ),
         FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
           onPressed: () {
             if (_formKey.currentState!.validate()) {
               Navigator.of(context).pop(_name.text.trim());
             }
           },
-          child: const Text(GiftStrings.add),
+          child: Text(GiftStrings.add),
         ),
       ],
     );

@@ -1,7 +1,9 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Type scale from the design system: Inter, line height 1.4.
+import '../l10n/l10n.dart';
+
+/// Type scale from the design system: Inter for English, Cairo for Arabic.
 class AppTextStyles {
   AppTextStyles._();
 
@@ -10,12 +12,15 @@ class AppTextStyles {
     FontWeight weight, {
     double spacing = 0,
     double height = 1.4,
-  }) => GoogleFonts.inter(
-    fontSize: size,
-    fontWeight: weight,
-    letterSpacing: spacing,
-    height: height,
-  );
+  }) => L10n.isArabic
+      // Letter spacing breaks the joins between Arabic letters, so it stays 0.
+      ? GoogleFonts.cairo(fontSize: size, fontWeight: weight, height: height)
+      : GoogleFonts.inter(
+          fontSize: size,
+          fontWeight: weight,
+          letterSpacing: spacing,
+          height: height,
+        );
 
   static TextStyle get display =>
       _inter(28, FontWeight.w700, spacing: -0.56, height: 1.15);

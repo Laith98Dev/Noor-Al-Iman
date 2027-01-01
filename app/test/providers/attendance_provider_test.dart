@@ -88,4 +88,19 @@ void main() {
     expect(provider.errorMessage, 'Check the attendance entries');
     expect(provider.fieldErrors['records'], 'Invalid record');
   });
+
+  test('marking a student counts as unsaved until saved', () async {
+    when(() => repository.classroom(1)).thenAnswer((_) async => classroom);
+    when(() => repository.classroomDay(1, '2026-11-09'))
+        .thenAnswer((_) async => sheet);
+    when(() => repository.saveDay(1, any())).thenAnswer((_) async => sheet);
+    await provider.load(1, '2026-11-09');
+    expect(provider.hasUnsavedChanges, isFalse);
+
+    provider.setStatus(7, 'Present');
+    expect(provider.hasUnsavedChanges, isTrue);
+
+    await provider.save(1);
+    expect(provider.hasUnsavedChanges, isFalse);
+  });
 }

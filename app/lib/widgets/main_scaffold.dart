@@ -23,20 +23,12 @@ class MainScaffold extends StatelessWidget {
 
   static List<_Tab> _tabsFor(UserRole role) => [
     _Tab(role.homePath, AppStrings.tabHome, Icons.home_rounded),
-    const _Tab(
-      Routes.students,
-      AppStrings.tabStudents,
-      Icons.people_alt_rounded,
-    ),
-    if (role != UserRole.teacher) ...const [
+    _Tab(Routes.students, AppStrings.tabStudents, Icons.people_alt_rounded),
+    if (role != UserRole.teacher) ...[
       _Tab(Routes.classrooms, AppStrings.tabClasses, Icons.school_rounded),
       _Tab(Routes.reports, AppStrings.tabReports, Icons.auto_graph_rounded),
     ],
-    const _Tab(
-      Routes.profile,
-      AppStrings.tabProfile,
-      Icons.account_circle_rounded,
-    ),
+    _Tab(Routes.profile, AppStrings.tabProfile, Icons.account_circle_rounded),
   ];
 
   @override

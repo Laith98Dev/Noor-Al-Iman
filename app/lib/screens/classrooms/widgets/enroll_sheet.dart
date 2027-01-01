@@ -21,7 +21,7 @@ Future<void> showEnrollSheet(BuildContext context, Classroom classroom) async {
   );
   if (enrolled == true) {
     messenger.showSnackBar(
-      const SnackBar(content: Text(ClassroomStrings.studentsEnrolled)),
+      SnackBar(content: Text(ClassroomStrings.studentsEnrolled)),
     );
   }
 }
@@ -93,7 +93,7 @@ class _EnrollSheetState extends State<_EnrollSheet> {
             const SizedBox(height: AppSpacing.md),
             TextField(
               onChanged: (v) => setState(() => _query = v),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: ClassroomStrings.searchUnassigned,
                 prefixIcon: Icon(Icons.search_rounded),
               ),
@@ -103,7 +103,7 @@ class _EnrollSheetState extends State<_EnrollSheet> {
               child: _loading
                   ? const LoadingView()
                   : students.isEmpty
-                  ? const EmptyState(
+                  ? EmptyState(
                       icon: Icons.how_to_reg_outlined,
                       message: ClassroomStrings.noUnassigned,
                     )

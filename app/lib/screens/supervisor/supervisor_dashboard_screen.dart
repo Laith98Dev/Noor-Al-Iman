@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/data_labels.dart';
 import '../../core/constants/dashboard_strings.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
@@ -43,7 +44,7 @@ class _SupervisorDashboardScreenState extends State<SupervisorDashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(DashboardStrings.supervision),
+        title: Text(DashboardStrings.supervision),
         actions: [
           IconButton(
             onPressed: () => context.go(Routes.profile),
@@ -99,7 +100,7 @@ class _SupervisorDashboardScreenState extends State<SupervisorDashboardScreen> {
                 ),
               ),
               if (data!.classrooms.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.school_outlined,
                   message: DashboardStrings.noClassrooms,
                 )
@@ -170,7 +171,7 @@ class _ClassCard extends StatelessWidget {
                 Text(
                   DashboardStrings.teacherAndCurriculum(
                     room.teacher.name,
-                    room.curriculum.name,
+                    DataLabels.curriculum(room.curriculum.name),
                   ),
                   style: textTheme.bodySmall,
                 ),
@@ -220,6 +221,7 @@ class _AttentionCard extends StatelessWidget {
   void _showList(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       showDragHandle: true,
       builder: (_) => SafeArea(
         child: ListView(

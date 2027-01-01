@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../constants/app_strings.dart';
+import '../l10n/server_messages.dart';
 
 class ApiException implements Exception {
   ApiException({
@@ -36,12 +37,14 @@ class ApiException implements Exception {
       final fields = <String, String>{};
       if (error['fields'] is Map) {
         (error['fields'] as Map).forEach(
-          (key, value) => fields['$key'] = '$value',
+          (key, value) => fields['$key'] = ServerMessages.translate('$value'),
         );
       }
       return ApiException(
         code: '${error['code'] ?? 'SERVER_ERROR'}',
-        message: '${error['message'] ?? AppStrings.somethingWrong}',
+        message: error['message'] == null
+            ? AppStrings.somethingWrong
+            : ServerMessages.translate('${error['message']}'),
         statusCode: e.response?.statusCode,
         fields: fields,
       );

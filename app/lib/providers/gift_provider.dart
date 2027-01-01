@@ -19,6 +19,9 @@ class GiftProvider extends ChangeNotifier {
 
   bool isSaving = false;
 
+  /// Field errors from the last failed give, such as a date the server refused.
+  Map<String, String> giveErrors = {};
+
   List<GiftEvent>? giftsOf(int studentId) => _byStudent[studentId];
 
   Future<void> loadTypes() async {
@@ -64,6 +67,7 @@ class GiftProvider extends ChangeNotifier {
   /// Returns null on success, or the error message.
   Future<String?> give(int studentId, String typeName, String date) async {
     isSaving = true;
+    giveErrors = {};
     notifyListeners();
     try {
       final event = await _repo.give(studentId, typeName, date);
@@ -76,10 +80,17 @@ class GiftProvider extends ChangeNotifier {
       ];
       return null;
     } on ApiException catch (e) {
-      return e.message;
+      giveErrors = e.fields;
+      return e.fields['date'] ?? e.fields['type_name'] ?? e.message;
     } finally {
       isSaving = false;
       notifyListeners();
     }
+  }
+
+  void clearGiveErrors() {
+    if (giveErrors.isEmpty) return;
+    giveErrors = {};
+    notifyListeners();
   }
 }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/constants/attendance_strings.dart';
+import '../core/l10n/data_labels.dart';
 import '../core/theme/app_theme.dart';
 
 /// Attendance status pill: 24 tall, tinted background, never colour only.
@@ -18,7 +20,13 @@ class StatusChip extends StatelessWidget {
       'Late' => (t.warningContainer, t.warningText),
       _ => (t.surface2, Theme.of(context).colorScheme.onSurfaceVariant),
     };
-    final text = status == null ? '-' : (short ? status![0] : status!);
+    final text = switch (status) {
+      null => '-',
+      'Present' when short => AttendanceStrings.presentShort,
+      'Absent' when short => AttendanceStrings.absentShort,
+      'Late' when short => AttendanceStrings.lateShort,
+      final s => DataLabels.status(s),
+    };
     return Container(
       height: 24,
       constraints: const BoxConstraints(minWidth: 32),

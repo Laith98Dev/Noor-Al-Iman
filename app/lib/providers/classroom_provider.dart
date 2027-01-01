@@ -47,7 +47,9 @@ class ClassroomProvider extends ChangeNotifier {
       await action();
     } on ApiException catch (e) {
       errorMessage = e.message;
-      fieldErrors = e.fields;
+      fieldErrors = e.code == 'DUPLICATE' && e.fields.isEmpty
+          ? {'name': e.message}
+          : e.fields;
     } finally {
       isLoading = false;
       notifyListeners();

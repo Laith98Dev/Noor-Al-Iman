@@ -18,6 +18,9 @@ class AttendanceProvider extends ChangeNotifier {
   String? errorMessage;
   Map<String, String> fieldErrors = {};
 
+  /// True when marks or notes changed since the sheet was loaded or saved.
+  bool hasUnsavedChanges = false;
+
   int get markedCount =>
       sheet?.records.where((row) => row.status != null).length ?? 0;
   int get totalCount => sheet?.records.length ?? 0;
@@ -28,6 +31,7 @@ class AttendanceProvider extends ChangeNotifier {
     isLoading = true;
     errorMessage = null;
     wasSaved = false;
+    hasUnsavedChanges = false;
     notifyListeners();
     try {
       if (classroom?.id != classroomId) {
@@ -69,6 +73,7 @@ class AttendanceProvider extends ChangeNotifier {
           )
           .toList(),
     );
+    hasUnsavedChanges = true;
     notifyListeners();
   }
 
@@ -83,6 +88,7 @@ class AttendanceProvider extends ChangeNotifier {
       sheet = await _repository.saveDay(classroomId, current);
       wasSaved = true;
       dayWasSaved = true;
+      hasUnsavedChanges = false;
       return true;
     } on ApiException catch (error) {
       errorMessage = error.message;
@@ -106,6 +112,7 @@ class AttendanceProvider extends ChangeNotifier {
           .map((row) => row.student.id == studentId ? update(row) : row)
           .toList(),
     );
+    hasUnsavedChanges = true;
     notifyListeners();
   }
 }

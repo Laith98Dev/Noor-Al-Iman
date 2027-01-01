@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/data_labels.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/classroom_strings.dart';
 import '../../core/router/routes.dart';
@@ -88,7 +89,7 @@ class _ClassroomDetailsScreenState extends State<ClassroomDetailsScreen> {
           if (isAdmin && classroom != null)
             PopupMenuButton<int>(
               onSelected: (_) => _edit(),
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 0,
                   child: ListTile(
@@ -125,7 +126,7 @@ class _ClassroomDetailsScreenState extends State<ClassroomDetailsScreen> {
                   onEnroll: () => showEnrollSheet(context, classroom),
                 ),
                 if (students.isEmpty)
-                  const EmptyState(
+                  EmptyState(
                     icon: Icons.people_outline_rounded,
                     message: ClassroomStrings.noStudents,
                   )
@@ -175,7 +176,7 @@ class _InfoCard extends StatelessWidget {
               children: [
                 _Info(
                   label: ClassroomStrings.curriculumLabel,
-                  value: classroom.curriculum.name,
+                  value: DataLabels.curriculum(classroom.curriculum.name),
                 ),
                 _Info(
                   label: ClassroomStrings.capacity,
@@ -289,7 +290,7 @@ class _StudentsHeader extends StatelessWidget {
           TextButton.icon(
             onPressed: onEnroll,
             icon: const Icon(Icons.add_rounded),
-            label: const Text(ClassroomStrings.enroll),
+            label: Text(ClassroomStrings.enroll),
           ),
       ],
     );
@@ -339,7 +340,7 @@ class _StudentsCard extends StatelessWidget {
               width: double.infinity,
               child: TextButton(
                 onPressed: onShowAll,
-                child: const Text(ClassroomStrings.showAll),
+                child: Text(ClassroomStrings.showAll),
               ),
             ),
           ],

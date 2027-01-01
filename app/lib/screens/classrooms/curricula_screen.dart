@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/data_labels.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/classroom_strings.dart';
 import '../../core/theme/app_spacing.dart';
@@ -50,7 +51,7 @@ class _CurriculaScreenState extends State<CurriculaScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<LookupProvider>();
     return Scaffold(
-      appBar: AppBar(title: const Text(ClassroomStrings.curricula)),
+      appBar: AppBar(title: Text(ClassroomStrings.curricula)),
       floatingActionButton: FloatingActionButton(
         tooltip: ClassroomStrings.addCurriculum,
         onPressed: _add,
@@ -62,7 +63,7 @@ class _CurriculaScreenState extends State<CurriculaScreen> {
         hasData: provider.curricula.isNotEmpty,
         onRetry: provider.loadCurricula,
         builder: (_) => provider.curricula.isEmpty
-            ? const EmptyState(
+            ? EmptyState(
                 icon: Icons.menu_book_outlined,
                 message: ClassroomStrings.noCurricula,
               )
@@ -76,7 +77,9 @@ class _CurriculaScreenState extends State<CurriculaScreen> {
                   itemBuilder: (_, i) => Card(
                     child: ListTile(
                       leading: const Icon(Icons.menu_book_outlined),
-                      title: Text(provider.curricula[i].name),
+                      title: Text(
+                        DataLabels.curriculum(provider.curricula[i].name),
+                      ),
                     ),
                   ),
                 ),
@@ -106,7 +109,7 @@ class _AddCurriculumDialogState extends State<_AddCurriculumDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text(ClassroomStrings.addCurriculum),
+      title: Text(ClassroomStrings.addCurriculum),
       content: Form(
         key: _formKey,
         child: AppTextField(
@@ -118,15 +121,16 @@ class _AddCurriculumDialogState extends State<_AddCurriculumDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(AppStrings.cancel),
+          child: Text(AppStrings.cancel),
         ),
         FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
           onPressed: () {
             if (_formKey.currentState!.validate()) {
               Navigator.of(context).pop(_name.text.trim());
             }
           },
-          child: const Text(ClassroomStrings.add),
+          child: Text(ClassroomStrings.add),
         ),
       ],
     );
