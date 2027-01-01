@@ -8,7 +8,7 @@ USE noor_al_iman;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP VIEW IF EXISTS view_student_attendance;
-DROP TABLE IF EXISTS TakenGift, GiveGift, Gift, GiftType, Memorization_Record,
+DROP TABLE IF EXISTS NotificationLog, Announcement, NotificationPreference, TakenGift, GiveGift, Gift, GiftType, Memorization_Record,
   Attendance_Record, EnrollsIn, Classroom, Curriculum, Student, Teacher,
   Supervisor, Admin, Person, ZipCodes;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -140,6 +140,40 @@ CREATE TABLE TakenGift (
 ) ENGINE=InnoDB;
 
 -- Business rules enforced by the database itself (the API also checks them first)
+-- Notification system: each staff member's preferred channel, announcements, and every delivery.
+CREATE TABLE NotificationPreference (
+  PersonID INT PRIMARY KEY,
+  Channel  ENUM('email','sms','push') NOT NULL DEFAULT 'push',
+  CONSTRAINT fk_pref_person FOREIGN KEY (PersonID) REFERENCES Person(PersonID) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE Announcement (
+  AN_ID     INT AUTO_INCREMENT PRIMARY KEY,
+  Title     VARCHAR(100)  NOT NULL,
+  Body      VARCHAR(1000) NOT NULL,
+  Audience  ENUM('all','teachers','supervisors') NOT NULL,
+  CreatedBy INT NOT NULL,
+  CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ann_person FOREIGN KEY (CreatedBy) REFERENCES Person(PersonID)
+) ENGINE=InnoDB;
+
+-- One row per message sent to one person. AN_ID is empty for event messages such as a gift.
+CREATE TABLE NotificationLog (
+  N_ID        INT AUTO_INCREMENT PRIMARY KEY,
+  AN_ID       INT NULL,
+  PersonID    INT NOT NULL,
+  Channel     ENUM('email','sms','push') NOT NULL,
+  Status      ENUM('simulated','queued','delivered','failed') NOT NULL,
+  Destination VARCHAR(100)  NULL,
+  Title       VARCHAR(100)  NOT NULL,
+  Body        VARCHAR(1000) NOT NULL,
+  SentAt      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ReadAt      DATETIME NULL,
+  KEY ix_log_person (PersonID, ReadAt),
+  CONSTRAINT fk_log_ann FOREIGN KEY (AN_ID) REFERENCES Announcement(AN_ID) ON DELETE CASCADE,
+  CONSTRAINT fk_log_person FOREIGN KEY (PersonID) REFERENCES Person(PersonID) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 DELIMITER $$
 
 CREATE TRIGGER prevent_student_delete

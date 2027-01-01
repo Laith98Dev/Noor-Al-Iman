@@ -491,4 +491,7 @@ INSERT INTO Gift (G_ID, Name) VALUES (1, 'Book'), (2, 'Voucher'), (3, 'Voucher')
 INSERT INTO GiveGift (G_ID, T_ID, Date) VALUES (1, 3, '2026-12-10'), (2, 2, '2026-12-09'), (3, 2, '2026-12-13'), (4, 2, '2026-12-07'), (5, 2, '2026-12-03'), (6, 2, '2026-12-10'), (7, 4, '2026-12-14'), (8, 4, '2026-12-14'), (9, 3, '2026-12-09'), (10, 2, '2026-12-02'), (11, 3, '2026-12-13'), (12, 4, '2026-12-10'), (13, 4, '2026-12-08'), (14, 2, '2026-12-06'), (15, 4, '2026-12-03');
 INSERT INTO TakenGift (G_ID, S_ID, Date) VALUES (1, 17, '2026-12-10'), (2, 24, '2026-12-09'), (3, 23, '2026-12-13'), (4, 14, '2026-12-07'), (5, 8, '2026-12-03'), (6, 22, '2026-12-10'), (7, 28, '2026-12-14'), (8, 27, '2026-12-14'), (9, 9, '2026-12-09'), (10, 16, '2026-12-02'), (11, 10, '2026-12-13'), (12, 20, '2026-12-10'), (13, 11, '2026-12-08'), (14, 7, '2026-12-06'), (15, 21, '2026-12-03');
 
+-- Preferred notification channel (everyone else uses push)
+INSERT INTO NotificationPreference (PersonID, Channel) VALUES (1, 'email'), (3, 'sms'), (5, 'email');
+
 -- Demo logins: admin@nooraliman.jo / admin123, teacher1..3@nooraliman.jo / teacher123, supervisor1..2@nooraliman.jo / super123

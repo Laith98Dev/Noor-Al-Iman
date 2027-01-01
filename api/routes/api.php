@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AnnouncementController;
 use App\Controllers\AuthController;
 use App\Controllers\AttendanceController;
 use App\Controllers\ClassroomController;
@@ -10,6 +11,7 @@ use App\Controllers\GiftController;
 use App\Controllers\HealthController;
 use App\Controllers\LookupController;
 use App\Controllers\MemorizationController;
+use App\Controllers\NotificationController;
 use App\Controllers\ReportController;
 use App\Controllers\StudentController;
 use App\Middleware\AuthMiddleware;
@@ -25,20 +27,22 @@ return function (App $app, Services $s): void {
     $attendance = new AttendanceController($s->attendance, $s->access);
     $dashboard = new DashboardController($s->dashboard, $s->classrooms);
     $lookups = new LookupController($s->lookups);
-    $gifts = new GiftController($s->gifts, $s->access);
+    $gifts = new GiftController($s->gifts, $s->access, $s->events);
     $memorization = new MemorizationController($s->memorization, $s->access);
     $students = new StudentController($s->students, $s->access);
     $classrooms = new ClassroomController($s->classrooms, $s->students, $s->access);
     $reports = new ReportController($s->reports);
+    $announcements = new AnnouncementController($s->notifications, $s->events);
+    $notifications = new NotificationController($s->notifications);
 
     $admin = new RoleMiddleware(["admin"]);
     $staff = new RoleMiddleware(["admin", "supervisor"]);
 
-    $app->group("/api", function (RouteCollectorProxy $api) use ($s, $health, $auth, $attendance, $dashboard, $lookups, $gifts, $memorization, $students, $classrooms, $reports, $admin, $staff): void {
+    $app->group("/api", function (RouteCollectorProxy $api) use ($s, $health, $auth, $attendance, $dashboard, $lookups, $gifts, $memorization, $students, $classrooms, $reports, $announcements, $notifications, $admin, $staff): void {
         $api->get("/health", [$health, "show"]);
         $api->post("/auth/login", [$auth, "login"])->add(new LoginRateLimit(sys_get_temp_dir() . DIRECTORY_SEPARATOR . "noor_api"));
 
-        $api->group("", function (RouteCollectorProxy $r) use ($auth, $attendance, $dashboard, $lookups, $gifts, $memorization, $students, $classrooms, $reports, $admin, $staff): void {
+        $api->group("", function (RouteCollectorProxy $r) use ($auth, $attendance, $dashboard, $lookups, $gifts, $memorization, $students, $classrooms, $reports, $announcements, $notifications, $admin, $staff): void {
             $r->get("/auth/me", [$auth, "me"]);
             $r->post("/auth/change-password", [$auth, "changePassword"]);
 
@@ -79,6 +83,15 @@ return function (App $app, Services $s): void {
             $r->get("/reports/students-without-gifts", [$reports, "studentsWithoutGifts"])->add($staff);
             $r->get("/reports/classes-above-average", [$reports, "classesAboveAverage"])->add($staff);
             $r->get("/reports/memorization-count", [$reports, "memorizationCount"])->add($staff);
+
+            $r->get("/announcements", [$announcements, "index"])->add($admin);
+            $r->post("/announcements", [$announcements, "store"])->add($admin);
+            $r->get("/notifications", [$notifications, "inbox"]);
+            $r->get("/notifications/push", [$notifications, "push"]);
+            $r->post("/notifications/read-all", [$notifications, "readAll"]);
+            $r->post("/notifications/{id:[0-9]+}/read", [$notifications, "read"]);
+            $r->get("/notifications/preference", [$notifications, "preference"]);
+            $r->put("/notifications/preference", [$notifications, "setPreference"]);
         })->add(new AuthMiddleware($s->tokens));
     });
 };

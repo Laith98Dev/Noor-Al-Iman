@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Events\EventDispatcher;
+use App\Events\GiftGiven;
 use App\Exceptions\Conflict;
 use App\Exceptions\ValidationFailed;
 use App\Repositories\GiftRepository;
@@ -22,6 +24,7 @@ final class GiftController
     public function __construct(
         private readonly GiftRepository $gifts,
         private readonly Access $access,
+        private readonly EventDispatcher $events,
     ) {
         // NOOP
     }
@@ -63,6 +66,9 @@ final class GiftController
         }
         $date = $in["date"] ?? (new DateTimeImmutable("today"))->format("Y-m-d");
 
-        return JsonResponse::created($response, $this->gifts->create($studentId, $user["id"], $in["type_name"], $date));
+        $gift = $this->gifts->create($studentId, $user["id"], $in["type_name"], $date);
+        $this->events->dispatch(new GiftGiven($studentId, $gift["gift_name"], $gift["teacher"]["name"]));
+
+        return JsonResponse::created($response, $gift);
     }
 }

@@ -6,6 +6,13 @@ namespace App;
 
 use App\Config\Database;
 use App\Config\Settings;
+use App\Events\AnnouncementPosted;
+use App\Events\EventDispatcher;
+use App\Events\GiftGiven;
+use App\Notifications\Listeners\AnnouncementListener;
+use App\Notifications\Listeners\GiftGivenListener;
+use App\Notifications\NotificationFactory;
+use App\Notifications\NotificationService;
 use App\Repositories\AccessRepository;
 use App\Repositories\AttendanceRepository;
 use App\Repositories\AuthRepository;
@@ -14,6 +21,7 @@ use App\Repositories\DashboardRepository;
 use App\Repositories\GiftRepository;
 use App\Repositories\LookupRepository;
 use App\Repositories\MemorizationRepository;
+use App\Repositories\NotificationRepository;
 use App\Repositories\ReportRepository;
 use App\Repositories\StudentRepository;
 use App\Support\Access;
@@ -33,6 +41,8 @@ final class Services
     public readonly MemorizationRepository $memorization;
     public readonly ReportRepository $reports;
     public readonly StudentRepository $students;
+    public readonly NotificationRepository $notifications;
+    public readonly EventDispatcher $events;
 
     public function __construct(public readonly Settings $settings)
     {
@@ -48,5 +58,11 @@ final class Services
         $this->memorization = new MemorizationRepository($this->db);
         $this->reports = new ReportRepository($this->db);
         $this->students = new StudentRepository($this->db);
+        $this->notifications = new NotificationRepository($this->db);
+
+        $notifier = new NotificationService(new NotificationFactory(), $this->notifications);
+        $this->events = new EventDispatcher();
+        $this->events->subscribe(AnnouncementPosted::class, new AnnouncementListener($notifier, $this->notifications));
+        $this->events->subscribe(GiftGiven::class, new GiftGivenListener($notifier, $this->notifications));
     }
 }

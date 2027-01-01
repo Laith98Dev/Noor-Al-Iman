@@ -90,6 +90,7 @@ final class GiftTest extends ApiTestCase
     private function cleanup(): void
     {
         $pdo = (new Database(Settings::fromEnv()))->pdo();
+        $pdo->prepare("DELETE FROM NotificationLog WHERE Body LIKE ?")->execute(["%" . self::TYPE_NAME . "%"]);
         $pdo->prepare("DELETE FROM Gift WHERE Name = ?")->execute([self::TYPE_NAME]);
         $pdo->prepare("DELETE FROM GiftType WHERE TypeName = ?")->execute([self::TYPE_NAME]);
     }
