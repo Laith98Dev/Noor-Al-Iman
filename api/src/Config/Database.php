@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Config;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use PDO;
 
 final class Database
@@ -24,6 +26,9 @@ final class Database
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]);
+            // Keep MySQL's CURDATE() and NOW() on the same day as PHP.
+            $offset = (new DateTimeImmutable("now", new DateTimeZone($s->timezone)))->format("P");
+            $this->pdo->prepare("SET time_zone = ?")->execute([$offset]);
         }
 
         return $this->pdo;

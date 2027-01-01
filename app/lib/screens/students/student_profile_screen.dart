@@ -80,7 +80,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(StudentStrings.profile),
+          title: Text(StudentStrings.profile),
           actions: [
             if (role == UserRole.admin && student != null) ...[
               IconButton(
@@ -106,7 +106,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
           builder: (_) => NestedScrollView(
             headerSliverBuilder: (_, _) => [
               SliverToBoxAdapter(child: _Header(student: student!)),
-              const SliverToBoxAdapter(
+              SliverToBoxAdapter(
                 child: TabBar(
                   tabs: [
                     Tab(text: StudentStrings.progress),
@@ -141,7 +141,7 @@ class _AdminMenu extends StatelessWidget {
     return PopupMenuButton<_MenuAction>(
       onSelected: onSelected,
       itemBuilder: (_) => [
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _MenuAction.edit,
           child: ListTile(
             leading: Icon(Icons.edit_outlined),
@@ -162,7 +162,7 @@ class _AdminMenu extends StatelessWidget {
           ),
         ),
         const PopupMenuDivider(),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _MenuAction.delete,
           child: ListTile(
             leading: Icon(Icons.delete_outline_rounded, color: AppColors.error),

@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/constants/profile_strings.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/language_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
@@ -24,7 +26,7 @@ class ProfileScreen extends StatelessWidget {
     final user = context.watch<AuthProvider>().user!;
     final theme = context.watch<ThemeProvider>();
     return Scaffold(
-      appBar: AppBar(title: const Text(ProfileStrings.profile)),
+      appBar: AppBar(title: Text(ProfileStrings.profile)),
       body: ListView(
         padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
         children: [
@@ -61,6 +63,8 @@ class ProfileScreen extends StatelessWidget {
                 _Row(
                   icon: Icons.dark_mode_outlined,
                   label: ProfileStrings.darkMode,
+                  onTap: () =>
+                      context.read<ThemeProvider>().setDark(!theme.isDark),
                   trailing: Switch(
                     value: theme.isDark,
                     onChanged: (value) =>
@@ -68,10 +72,13 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const Divider(),
-                const _Row(
+                _Row(
                   icon: Icons.language_rounded,
                   label: ProfileStrings.language,
-                  subtitle: ProfileStrings.english,
+                  subtitle: context.watch<LanguageProvider>().isArabic
+                      ? ProfileStrings.arabic
+                      : ProfileStrings.english,
+                  onTap: () => _showLanguageSheet(context),
                 ),
                 const Divider(),
                 _Row(
@@ -82,7 +89,7 @@ class ProfileScreen extends StatelessWidget {
                     applicationName: AppStrings.appName,
                     applicationVersion: ProfileStrings.versionOnly,
                     applicationIcon: const AppLogo(size: 40, onHero: false),
-                    children: const [Text(ProfileStrings.tagline)],
+                    children: [Text(ProfileStrings.tagline)],
                   ),
                 ),
               ],
@@ -232,10 +239,65 @@ class _Row extends StatelessWidget {
   }
 }
 
+Future<void> _showLanguageSheet(BuildContext context) =>
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      builder: (_) => const _LanguageSheet(),
+    );
+
+class _LanguageSheet extends StatelessWidget {
+  const _LanguageSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final language = context.watch<LanguageProvider>();
+    final scheme = Theme.of(context).colorScheme;
+    Widget option(AppLanguage value, String label) => ListTile(
+      contentPadding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.xl,
+      ),
+      title: Text(label),
+      trailing: language.language == value
+          ? Icon(Icons.check_circle_rounded, color: scheme.primary)
+          : null,
+      onTap: () {
+        Navigator.of(context).pop();
+        context.read<LanguageProvider>().set(value);
+      },
+    );
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.xl,
+              ),
+              child: Text(
+                ProfileStrings.chooseLanguage,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            option(AppLanguage.ar, ProfileStrings.arabic),
+            option(AppLanguage.en, ProfileStrings.english),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> _showPasswordSheet(BuildContext context) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useRootNavigator: true,
       builder: (_) => const _PasswordSheet(),
     );
 
@@ -266,9 +328,9 @@ class _PasswordSheetState extends State<_PasswordSheet> {
     );
     if (ok && mounted) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(ProfileStrings.passwordChanged)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(ProfileStrings.passwordChanged)));
     }
   }
 

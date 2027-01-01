@@ -28,6 +28,7 @@ class StudentFormScreen extends StatefulWidget {
 
 class _StudentFormScreenState extends State<StudentFormScreen> {
   final _formKey = GlobalKey<FormState>();
+  bool _submitted = false;
   final _first = TextEditingController();
   final _last = TextEditingController();
   final _phone = TextEditingController();
@@ -106,6 +107,7 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
   }
 
   Future<void> _save() async {
+    if (!_submitted) setState(() => _submitted = true);
     if (!_formKey.currentState!.validate() || _zipError != null) return;
     final provider = context.read<StudentProvider>();
     final messenger = ScaffoldMessenger.of(context);
@@ -125,7 +127,7 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
     if (!mounted) return;
     if (saved != null) {
       messenger.showSnackBar(
-        const SnackBar(content: Text(StudentStrings.studentSaved)),
+        SnackBar(content: Text(StudentStrings.studentSaved)),
       );
       context.pop();
     } else if (provider.fieldErrors.isEmpty && provider.errorMessage != null) {
@@ -159,6 +161,9 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
           ? const LoadingView()
           : Form(
               key: _formKey,
+              autovalidateMode: _submitted
+                  ? AutovalidateMode.onUserInteraction
+                  : AutovalidateMode.disabled,
               child: ListView(
                 padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
                 children: [
@@ -247,10 +252,10 @@ class _GenderPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel(StudentStrings.gender),
+        FieldLabel(StudentStrings.gender),
         const SizedBox(height: 6),
         SegmentedPicker<String>(
-          options: const [
+          options: [
             ('Male', StudentStrings.male),
             ('Female', StudentStrings.female),
           ],
@@ -353,7 +358,7 @@ class _ClassroomPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel(StudentStrings.classroom),
+        FieldLabel(StudentStrings.classroom),
         const SizedBox(height: 6),
         DropdownButtonFormField<int?>(
           initialValue: value,
@@ -364,7 +369,7 @@ class _ClassroomPicker extends StatelessWidget {
             errorText: errorText,
           ),
           items: [
-            const DropdownMenuItem<int?>(
+            DropdownMenuItem<int?>(
               value: null,
               child: Text(StudentStrings.noClassroom),
             ),

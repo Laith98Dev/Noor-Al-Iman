@@ -11,6 +11,7 @@ import '../../providers/attendance_provider.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/async_body.dart';
+import '../../widgets/confirm_dialog.dart';
 import '../../widgets/initials_avatar.dart';
 
 class TakeAttendanceScreen extends StatefulWidget {
@@ -36,8 +37,21 @@ class _TakeAttendanceScreenState extends State<TakeAttendanceScreen> {
     AppDates.toApi(_date),
   );
 
+  /// Asks before throwing away marks that were not saved.
+  Future<bool> _confirmLeave() async {
+    if (!context.read<AttendanceProvider>().hasUnsavedChanges) return true;
+    return ConfirmDialog.show(
+      context,
+      title: AttendanceStrings.unsavedTitle,
+      message: AttendanceStrings.unsavedMessage,
+      confirmLabel: AttendanceStrings.leave,
+      danger: true,
+    );
+  }
+
   Future<void> _changeDate(DateTime date) async {
     if (date == _date || AppDates.isFuture(date)) return;
+    if (!await _confirmLeave() || !mounted) return;
     setState(() => _date = date);
     await _load();
   }
@@ -72,55 +86,63 @@ class _TakeAttendanceScreenState extends State<TakeAttendanceScreen> {
     final provider = context.watch<AttendanceProvider>();
     final sheet = provider.sheet;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          AttendanceStrings.appBarTitle(provider.classroom?.name ?? ''),
+    return PopScope(
+      canPop: !provider.hasUnsavedChanges,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final navigator = Navigator.of(context);
+        if (await _confirmLeave()) navigator.pop();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            AttendanceStrings.appBarTitle(provider.classroom?.name ?? ''),
+          ),
         ),
-      ),
-      bottomNavigationBar: sheet == null
-          ? null
-          : _SaveBar(
-              label: AttendanceStrings.saveButton(
-                provider.hasExistingRecords,
-                provider.markedCount,
-                provider.totalCount,
+        bottomNavigationBar: sheet == null
+            ? null
+            : _SaveBar(
+                label: AttendanceStrings.saveButton(
+                  provider.hasExistingRecords,
+                  provider.markedCount,
+                  provider.totalCount,
+                ),
+                isSaving: provider.isSaving,
+                onSave: provider.canSave ? _save : null,
               ),
-              isSaving: provider.isSaving,
-              onSave: provider.canSave ? _save : null,
+        body: Column(
+          children: [
+            _DateBar(
+              date: _date,
+              onPick: _pickDate,
+              onPrevious: () =>
+                  _changeDate(_date.subtract(const Duration(days: 1))),
+              onNext: _date == AppDates.today()
+                  ? null
+                  : () => _changeDate(_date.add(const Duration(days: 1))),
             ),
-      body: Column(
-        children: [
-          _DateBar(
-            date: _date,
-            onPick: _pickDate,
-            onPrevious: () =>
-                _changeDate(_date.subtract(const Duration(days: 1))),
-            onNext: _date == AppDates.today()
-                ? null
-                : () => _changeDate(_date.add(const Duration(days: 1))),
-          ),
-          Expanded(
-            child: AsyncBody(
-              isLoading: provider.isLoading,
-              errorMessage: provider.errorMessage,
-              hasData: sheet != null,
-              onRetry: _load,
-              builder: (_) => ListView(
-                children: [
-                  if (provider.hasExistingRecords) const _SavedBanner(),
-                  _ProgressRow(
-                    marked: provider.markedCount,
-                    total: provider.totalCount,
-                    onMarkAll: provider.markAllPresent,
-                  ),
-                  _Rows(rows: sheet!.records),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
+            Expanded(
+              child: AsyncBody(
+                isLoading: provider.isLoading,
+                errorMessage: provider.errorMessage,
+                hasData: sheet != null,
+                onRetry: _load,
+                builder: (_) => ListView(
+                  children: [
+                    if (provider.hasExistingRecords) const _SavedBanner(),
+                    _ProgressRow(
+                      marked: provider.markedCount,
+                      total: provider.totalCount,
+                      onMarkAll: provider.markAllPresent,
+                    ),
+                    _Rows(rows: sheet!.records),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -287,7 +309,7 @@ class _ProgressRow extends StatelessWidget {
                 size: 18,
                 color: scheme.onPrimaryContainer,
               ),
-              label: const Text(AttendanceStrings.markAllPresent),
+              label: Text(AttendanceStrings.markAllPresent),
               labelStyle: textTheme.labelLarge?.copyWith(
                 color: scheme.onPrimaryContainer,
               ),

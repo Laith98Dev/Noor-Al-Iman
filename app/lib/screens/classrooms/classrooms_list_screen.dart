@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/data_labels.dart';
 import '../../core/constants/classroom_strings.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
@@ -36,7 +37,7 @@ class _ClassroomsListScreenState extends State<ClassroomsListScreen> {
     final isAdmin = context.watch<AuthProvider>().role == UserRole.admin;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(ClassroomStrings.classrooms)),
+      appBar: AppBar(title: Text(ClassroomStrings.classrooms)),
       floatingActionButton: isAdmin
           ? FloatingActionButton(
               tooltip: ClassroomStrings.newClassroom,
@@ -53,7 +54,7 @@ class _ClassroomsListScreenState extends State<ClassroomsListScreen> {
           onRefresh: provider.loadClassrooms,
           child: provider.classrooms.isEmpty
               ? ListView(
-                  children: const [
+                  children: [
                     SizedBox(height: AppSpacing.xxl),
                     EmptyState(
                       icon: Icons.school_outlined,
@@ -121,7 +122,7 @@ class _ClassroomCard extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
-                      classroom.curriculum.name,
+                      DataLabels.curriculum(classroom.curriculum.name),
                       style: textTheme.bodyMedium?.copyWith(
                         color: scheme.primary,
                       ),

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/data_labels.dart';
 import '../../core/constants/dashboard_strings.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_colors.dart';
@@ -41,7 +42,13 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   Future<void> _load() async {
     final students = context.read<StudentProvider>();
     await context.read<DashboardProvider>().load(UserRole.teacher);
-    await students.load();
+    await students.loadAll();
+  }
+
+  /// Opens the Students tab filtered to the classroom shown here.
+  void _openStudents(int classroomId) {
+    context.read<StudentProvider>().showClassroom(classroomId);
+    context.go(Routes.students);
   }
 
   Future<void> _takeAttendance(int classroomId) async {
@@ -52,7 +59,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final dashboard = context.watch<DashboardProvider>();
-    final students = context.watch<StudentProvider>().students;
+    final students = context.watch<StudentProvider>().all;
     final user = context.watch<AuthProvider>().user!;
     final data = dashboard.teacherDashboard;
     final rooms = data?.classrooms ?? const <Classroom>[];
@@ -68,7 +75,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(DashboardStrings.myClassroom),
+        title: Text(DashboardStrings.myClassroom),
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: AppSpacing.lg),
@@ -85,7 +92,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
           onRefresh: _load,
           child: room == null
               ? ListView(
-                  children: const [
+                  children: [
                     SizedBox(height: AppSpacing.xxl),
                     EmptyState(
                       icon: Icons.school_outlined,
@@ -129,13 +136,16 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                             label: DashboardStrings.addProgress,
                             icon: Icons.edit_note_rounded,
                             variant: AppButtonVariant.outlined,
-                            onPressed: () => context.go(Routes.students),
+                            onPressed: () => _openStudents(room.id),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    _StudentsHeader(count: roomStudents.length),
+                    _StudentsHeader(
+                      count: roomStudents.length,
+                      onSeeAll: () => _openStudents(room.id),
+                    ),
                     const SizedBox(height: AppSpacing.sm),
                     _StudentsCard(
                       students: roomStudents.take(_preview).toList(),
@@ -219,7 +229,10 @@ class _ClassroomCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  DashboardStrings.classTitle(room.name, room.curriculum.name),
+                  DashboardStrings.classTitle(
+                    room.name,
+                    DataLabels.curriculum(room.curriculum.name),
+                  ),
                   style: textTheme.titleLarge?.copyWith(color: onHero),
                 ),
                 const SizedBox(height: 6),
@@ -287,9 +300,10 @@ class _DoneBanner extends StatelessWidget {
 }
 
 class _StudentsHeader extends StatelessWidget {
-  const _StudentsHeader({required this.count});
+  const _StudentsHeader({required this.count, required this.onSeeAll});
 
   final int count;
+  final VoidCallback onSeeAll;
 
   @override
   Widget build(BuildContext context) {
@@ -312,10 +326,7 @@ class _StudentsHeader extends StatelessWidget {
             ),
           ),
         ),
-        TextButton(
-          onPressed: () => context.go(Routes.students),
-          child: const Text(DashboardStrings.seeAll),
-        ),
+        TextButton(onPressed: onSeeAll, child: Text(DashboardStrings.seeAll)),
       ],
     );
   }
@@ -340,7 +351,7 @@ class _StudentsCard extends StatelessWidget {
               title: students[i].fullName,
               subtitle: students[i].lastMemorization == null
                   ? DashboardStrings.noProgressYet
-                  : '${DashboardStrings.lastSurah(students[i].lastMemorization!.surahName)} · '
+                  : '${DashboardStrings.lastSurah(DataLabels.surah(students[i].lastMemorization!.surahName))} · '
                         '${AppDates.relativeFromApi(students[i].lastMemorization!.date)}',
               trailing: StatusChip(
                 status: students[i].todayStatus,

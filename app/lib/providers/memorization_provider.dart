@@ -28,6 +28,11 @@ class MemorizationProvider extends ChangeNotifier {
     }
   }
 
+  /// Removes a server error once the user changes that field.
+  void clearFieldError(String field) {
+    if (fieldErrors.remove(field) != null) notifyListeners();
+  }
+
   Future<MemorizationRecord?> add(
     int studentId,
     MemorizationInput input,

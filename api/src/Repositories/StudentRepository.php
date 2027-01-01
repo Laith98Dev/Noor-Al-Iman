@@ -66,7 +66,7 @@ final class StudentRepository
         $stmt = $this->db->pdo()->prepare(
             "SELECT p.PersonID, p.FName, p.LName, p.BOD, p.Gender, p.PhoneNumber, p.Street, p.ZipCode, z.City,
                 TIMESTAMPDIFF(YEAR, p.BOD, CURDATE()) AS Age, s.IsActive, c.Classroom_ID, c.Name AS ClassroomName,
-                (SELECT COUNT(*) FROM Memorization_Record m WHERE m.S_ID = p.PersonID) AS MemCount,
+                (SELECT COUNT(DISTINCT m.SurahName) FROM Memorization_Record m WHERE m.S_ID = p.PersonID) AS MemCount,
                 (SELECT COUNT(*) FROM Attendance_Record a WHERE a.S_ID = p.PersonID) AS AttTotal,
                 (SELECT COUNT(*) FROM Attendance_Record a WHERE a.S_ID = p.PersonID AND a.Status <> 'Absent') AS AttCame,
                 (SELECT COUNT(*) FROM TakenGift tg WHERE tg.S_ID = p.PersonID) AS GiftCount

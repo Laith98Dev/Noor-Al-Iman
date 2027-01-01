@@ -15,6 +15,8 @@ final class Bootstrap
 {
     public static function create(Settings $settings): App
     {
+        // "Today" must be the center's day, not the server's (the VPS runs on UTC).
+        date_default_timezone_set($settings->timezone);
         $app = AppFactory::create();
         $services = new Services($settings);
 

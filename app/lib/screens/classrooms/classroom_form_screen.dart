@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/data_labels.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/classroom_strings.dart';
 import '../../core/theme/app_spacing.dart';
@@ -26,6 +27,7 @@ class ClassroomFormScreen extends StatefulWidget {
 
 class _ClassroomFormScreenState extends State<ClassroomFormScreen> {
   final _formKey = GlobalKey<FormState>();
+  bool _submitted = false;
   final _name = TextEditingController();
   int _maxSize = 20;
   int? _teacherId;
@@ -73,6 +75,7 @@ class _ClassroomFormScreenState extends State<ClassroomFormScreen> {
   }
 
   Future<void> _save() async {
+    if (!_submitted) setState(() => _submitted = true);
     if (!_formKey.currentState!.validate()) return;
     final provider = context.read<ClassroomProvider>();
     final messenger = ScaffoldMessenger.of(context);
@@ -90,9 +93,7 @@ class _ClassroomFormScreenState extends State<ClassroomFormScreen> {
     if (!mounted) return;
     setState(() => _saving = false);
     if (ok) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text(ClassroomStrings.saved)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(ClassroomStrings.saved)));
       context.pop();
     } else if (provider.fieldErrors.isEmpty) {
       messenger.showSnackBar(
@@ -136,6 +137,9 @@ class _ClassroomFormScreenState extends State<ClassroomFormScreen> {
         onRetry: lookups.loadClassroomLookups,
         builder: (_) => Form(
           key: _formKey,
+          autovalidateMode: _submitted
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
           child: ListView(
             padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
             children: [
@@ -228,7 +232,10 @@ class _RefPicker extends StatelessWidget {
           ),
           items: [
             for (final r in items)
-              DropdownMenuItem(value: r.id, child: Text(r.name)),
+              DropdownMenuItem(
+                value: r.id,
+                child: Text(DataLabels.curriculum(r.name)),
+              ),
           ],
           onChanged: onChanged,
           validator: (v) => v == null ? ClassroomStrings.selectRequired : null,
@@ -256,7 +263,7 @@ class _SizeStepper extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel(ClassroomStrings.maxSize),
+        FieldLabel(ClassroomStrings.maxSize),
         const SizedBox(height: 6),
         Row(
           children: [

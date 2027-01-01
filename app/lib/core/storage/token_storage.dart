@@ -6,6 +6,7 @@ class TokenStorage {
 
   static const _tokenKey = 'auth_token';
   static const _themeKey = 'theme_mode';
+  static const _languageKey = 'language';
 
   final FlutterSecureStorage _storage;
   String? _cached;
@@ -27,4 +28,9 @@ class TokenStorage {
 
   Future<void> saveThemeMode(String mode) =>
       _storage.write(key: _themeKey, value: mode);
+
+  Future<String?> readLanguage() => _storage.read(key: _languageKey);
+
+  Future<void> saveLanguage(String code) =>
+      _storage.write(key: _languageKey, value: code);
 }

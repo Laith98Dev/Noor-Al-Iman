@@ -16,6 +16,7 @@ final class Settings
         public readonly string $jwtSecret,
         public readonly int $jwtTtlHours,
         public readonly string $corsOrigin,
+        public readonly string $timezone = "Asia/Amman",
     ) {
         // NOOP
     }
@@ -35,6 +36,7 @@ final class Settings
             jwtSecret: $get("JWT_SECRET"),
             jwtTtlHours: intval($get("JWT_TTL_HOURS", "12")),
             corsOrigin: $get("CORS_ORIGIN", "*"),
+            timezone: $get("APP_TIMEZONE", "Asia/Amman"),
         );
     }
 }

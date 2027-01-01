@@ -23,6 +23,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+  bool _submitted = false;
   final _email = TextEditingController();
   final _password = TextEditingController();
   UserRole _role = UserRole.teacher;
@@ -36,6 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    if (!_submitted) setState(() => _submitted = true);
     if (!_formKey.currentState!.validate()) return;
     await context.read<AuthProvider>().login(
       _email.text,
@@ -67,6 +69,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       child: Form(
                         key: _formKey,
+                        autovalidateMode: _submitted
+                            ? AutovalidateMode.onUserInteraction
+                            : AutovalidateMode.disabled,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -85,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             Text(AuthStrings.iAmA, style: textTheme.labelLarge),
                             const SizedBox(height: 6),
                             SegmentedPicker<UserRole>(
-                              options: const [
+                              options: [
                                 (UserRole.admin, AppStrings.admin),
                                 (UserRole.teacher, AppStrings.teacher),
                                 (UserRole.supervisor, AppStrings.supervisor),
@@ -140,13 +145,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 onPressed: () => ScaffoldMessenger.of(context)
                                     .showSnackBar(
-                                      const SnackBar(
+                                      SnackBar(
                                         content: Text(
                                           AuthStrings.forgotPasswordHelp,
                                         ),
                                       ),
                                     ),
-                                child: const Text(AuthStrings.forgotPassword),
+                                child: Text(AuthStrings.forgotPassword),
                               ),
                             ),
                             const SizedBox(height: AppSpacing.sm),

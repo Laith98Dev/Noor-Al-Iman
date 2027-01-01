@@ -42,7 +42,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
       hasData: records.isNotEmpty,
       onRetry: _load,
       builder: (_) => records.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.event_available_outlined,
               message: HistoryStrings.noAttendance,
             )
