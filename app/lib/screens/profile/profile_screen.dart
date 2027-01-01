@@ -3,11 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/notification_strings.dart';
 import '../../core/constants/profile_strings.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
+import '../notifications/notification_method_sheet.dart';
+import '../notifications/widgets/channel_visual.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
@@ -23,6 +27,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user!;
     final theme = context.watch<ThemeProvider>();
+    final notifications = context.watch<NotificationProvider>();
     return Scaffold(
       appBar: AppBar(title: const Text(ProfileStrings.profile)),
       body: ListView(
@@ -57,6 +62,30 @@ class ProfileScreen extends StatelessWidget {
                   label: ProfileStrings.changePassword,
                   onTap: () => _showPasswordSheet(context),
                 ),
+                const Divider(),
+                _Row(
+                  icon: Icons.notifications_none_rounded,
+                  label: NotificationStrings.inbox,
+                  subtitle: notifications.unread > 0
+                      ? NotificationStrings.unreadCount(notifications.unread)
+                      : null,
+                  onTap: () => context.push(Routes.notifications),
+                ),
+                const Divider(),
+                _Row(
+                  icon: Icons.tune_rounded,
+                  label: NotificationStrings.method,
+                  subtitle: notifications.channel?.label,
+                  onTap: () => showNotificationMethodSheet(context),
+                ),
+                if (user.role == UserRole.admin) ...[
+                  const Divider(),
+                  _Row(
+                    icon: Icons.campaign_outlined,
+                    label: NotificationStrings.announcements,
+                    onTap: () => context.push(Routes.announcements),
+                  ),
+                ],
                 const Divider(),
                 _Row(
                   icon: Icons.dark_mode_outlined,

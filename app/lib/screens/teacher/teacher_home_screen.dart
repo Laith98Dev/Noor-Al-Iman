@@ -18,6 +18,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/geo_pattern.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/person_tile.dart';
 import '../../widgets/status_chip.dart';
 
@@ -70,6 +71,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
       appBar: AppBar(
         title: const Text(DashboardStrings.myClassroom),
         actions: [
+          const NotificationBell(),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: AppSpacing.lg),
             child: _GoldAvatar(initials: user.initials),

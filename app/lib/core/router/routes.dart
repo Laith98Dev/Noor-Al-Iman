@@ -12,6 +12,9 @@ class Routes {
   static const profile = '/profile';
   static const gifts = '/gifts';
   static const curricula = '/curricula';
+  static const notifications = '/notifications';
+  static const announcements = '/announcements';
+  static const announcementNew = '/announcements/new';
 
   static const studentNew = '/students/new';
   static String student(int id) => '/students/$id';

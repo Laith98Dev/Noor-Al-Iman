@@ -13,6 +13,9 @@ import '../../screens/classrooms/curricula_screen.dart';
 import '../../screens/gifts/gift_catalog_screen.dart';
 import '../../screens/gifts/give_gift_screen.dart';
 import '../../screens/memorization/add_progress_screen.dart';
+import '../../screens/notifications/announcement_form_screen.dart';
+import '../../screens/notifications/announcements_screen.dart';
+import '../../screens/notifications/inbox_screen.dart';
 import '../../screens/profile/profile_screen.dart';
 import '../../screens/reports/reports_screen.dart';
 import '../../screens/students/student_form_screen.dart';
@@ -128,6 +131,18 @@ GoRouter buildRouter(AuthProvider auth) {
       GoRoute(
         path: Routes.curricula,
         builder: (_, _) => const CurriculaScreen(),
+      ),
+      GoRoute(
+        path: Routes.notifications,
+        builder: (_, _) => const InboxScreen(),
+      ),
+      GoRoute(
+        path: Routes.announcements,
+        builder: (_, _) => const AnnouncementsScreen(),
+      ),
+      GoRoute(
+        path: Routes.announcementNew,
+        builder: (_, _) => const AnnouncementFormScreen(),
       ),
     ],
   );

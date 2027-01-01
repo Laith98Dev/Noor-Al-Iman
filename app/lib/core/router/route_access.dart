@@ -6,7 +6,7 @@ class RouteAccess {
   RouteAccess._();
 
   static final _adminOnly = RegExp(
-    r'^/(students|classrooms)/(new|\d+/edit)$|^/curricula$',
+    r'^/(students|classrooms)/(new|\d+/edit)$|^/curricula$|^/announcements(/new)?$',
   );
   static final _teacherOnly = RegExp(r'^/students/\d+/(progress/new|gift)$');
   static final _attendance = RegExp(r'^/classrooms/\d+/attendance$');

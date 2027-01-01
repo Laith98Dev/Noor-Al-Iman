@@ -45,4 +45,17 @@ void main() {
       expect(RouteAccess.canOpen(UserRole.supervisor, '/curricula'), isFalse);
     });
   });
+
+  test('only the admin opens announcements, everyone opens the inbox', () {
+    expect(RouteAccess.canOpen(UserRole.admin, '/announcements'), isTrue);
+    expect(RouteAccess.canOpen(UserRole.admin, '/announcements/new'), isTrue);
+    expect(RouteAccess.canOpen(UserRole.teacher, '/announcements'), isFalse);
+    expect(
+      RouteAccess.canOpen(UserRole.supervisor, '/announcements/new'),
+      isFalse,
+    );
+    for (final role in UserRole.values) {
+      expect(RouteAccess.canOpen(role, '/notifications'), isTrue);
+    }
+  });
 }

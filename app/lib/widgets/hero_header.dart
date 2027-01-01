@@ -6,6 +6,7 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/date_utils.dart';
 import 'app_logo.dart';
 import 'geo_pattern.dart';
+import 'notification_bell.dart';
 
 /// Green greeting header used on the admin and supervisor home screens.
 class HeroHeader extends StatelessWidget {
@@ -53,6 +54,7 @@ class HeroHeader extends StatelessWidget {
                         style: textTheme.titleLarge?.copyWith(color: onHero),
                       ),
                     ),
+                    NotificationBell(color: onHero),
                     IconButton(
                       onPressed: onAvatarTap,
                       icon: CircleAvatar(
