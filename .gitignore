@@ -19,3 +19,4 @@ api/.phpunit.result.cache
 .DS_Store
 .idea/
 .vscode/
+app/android/.kotlin/

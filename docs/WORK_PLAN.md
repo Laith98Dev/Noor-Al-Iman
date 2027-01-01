@@ -15,29 +15,29 @@ is added here when it is opened. Status is one of: Todo, In progress, In review,
 
 | Task | Issue | Owner | PR | Status |
 |---|---|---|---|---|
-| T007 Create MySQL database (schema and demo data) | #7 | Laith | | Todo |
-| T008 PHP API skeleton: routing, database connection, JSON errors | #8 | Laith | | Todo |
-| T009 Login endpoint with tokens and role checks | #9 | Laith | | Todo |
-| T010 Flutter project, theme, routes and API client | #10 | Adam | | Todo |
-| T011 Login screen and role dashboards | #11 | Yousef | | Todo |
+| T007 Create MySQL database (schema and demo data) | #7 | Laith | #40 | Done |
+| T008 PHP API skeleton: routing, database connection, JSON errors | #8 | Laith | #40 | Done |
+| T009 Login endpoint with tokens and role checks | #9 | Laith | #40 | Done |
+| T010 Flutter project, theme, routes and API client | #10 | Adam | #41 | Done |
+| T011 Login screen and role dashboards | #11 | Yousef | #44 | Done |
 
 ### Features
 
 | Task | Issue | Owner | PR | Status |
 |---|---|---|---|---|
-| T012 Students API | #12 | Laith | | Todo |
-| T013 Student list, form and profile screens | #13 | Laith | | Todo |
-| T014 Classrooms API with enrollment and capacity check | #14 | Adam | | Todo |
-| T015 Classroom list, details, form and curricula screens | #15 | Adam | | Todo |
-| T016 Attendance API | #16 | Adam | | Todo |
-| T017 Take attendance screen | #17 | Adam | | Todo |
-| T018 Memorization API and Add Progress screen | #18 | Yousef | | Todo |
-| T019 Progress and attendance history on the profile | #19 | Yousef | | Todo |
-| T020 Gifts API | #20 | Yousef | | Todo |
-| T021 Gift catalog and Give Gift screens | #21 | Yousef | | Todo |
-| T022 Reports API | #22 | Laith | | Todo |
-| T023 Reports screen with chart | #23 | Adam | | Todo |
-| T024 Delete protection and mark inactive | #24 | Laith | | Todo |
+| T012 Students API | #12 | Laith | #40 | Done |
+| T013 Student list, form and profile screens | #13 | Laith | #42 | Done |
+| T014 Classrooms API with enrollment and capacity check | #14 | Adam | #41 | Done |
+| T015 Classroom list, details, form and curricula screens | #15 | Adam | #41 | Done |
+| T016 Attendance API | #16 | Adam | #41 | Done |
+| T017 Take attendance screen | #17 | Adam | #41 | Done |
+| T018 Memorization API and Add Progress screen | #18 | Yousef | #44 | Done |
+| T019 Progress and attendance history on the profile | #19 | Yousef | #44 | Done |
+| T020 Gifts API | #20 | Yousef | #44 | Done |
+| T021 Gift catalog and Give Gift screens | #21 | Yousef | #44 | Done |
+| T022 Reports API | #22 | Laith | #40 | Done |
+| T023 Reports screen with chart | #23 | Adam | #41 | Done |
+| T024 Delete protection and mark inactive | #24 | Laith | #42 | Done |
 
 ## Stage 3: Test & Deliver (26 Dec 2026 to 22 Jan 2027)
 

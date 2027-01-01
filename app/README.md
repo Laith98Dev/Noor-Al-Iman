@@ -1,17 +1,43 @@
-# noor_al_iman
+# Noor Al-Iman: Flutter app
 
-A new Flutter project.
+The mobile app for the Noor Al-Iman Quran memorization center. It talks to the PHP API in
+[`api/`](../api). Set up the database and the API first with the steps in the
+[main README](../README.md#getting-started).
 
-## Getting Started
+## Run the app
 
-This project is a starting point for a Flutter application.
+The API address is set with `API_BASE_URL`. The default is `http://10.0.2.2:8080/api`,
+which is how the Android emulator reaches your computer.
 
-A few resources to get you started if this is your first Flutter project:
+| Where | Command |
+|---|---|
+| Android emulator | `flutter run` |
+| Windows | `flutter run -d windows --dart-define=API_BASE_URL=http://localhost:8080/api` |
+| Real Android phone | `flutter run --dart-define=API_BASE_URL=http://YOUR_PC_IP:8080/api` |
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+For a real phone, connect it to the same Wi-Fi as the computer and replace `YOUR_PC_IP` with
+the computer's IPv4 address (run `ipconfig` on Windows). Plain `http` only works in debug
+builds. Release builds need an `https` address.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Folder structure
+
+```
+lib/
+  core/          config, network, router, theme, storage and text constants
+  data/          models and repositories (all API calls)
+  providers/     state for each feature
+  screens/       one folder per feature
+  widgets/       shared widgets
+test/            unit and provider tests
+```
+
+Data moves in one direction: screen, provider, repository, API client. Screens never call
+the API directly.
+
+## Checks
+
+```bash
+dart format lib test
+flutter analyze
+flutter test
+```
