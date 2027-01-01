@@ -67,7 +67,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(ReportStrings.title)),
+      appBar: AppBar(title: Text(ReportStrings.title)),
       body: Column(
         children: [
           SizedBox(
@@ -81,7 +81,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 0,
               ),
               children: [
-                for (final (period, label) in const [
+                for (final (period, label) in [
                   (_Period.thisMonth, ReportStrings.thisMonth),
                   (_Period.lastMonth, ReportStrings.lastMonth),
                   (_Period.allTime, ReportStrings.allTime),
@@ -300,6 +300,7 @@ class _StudentBar extends StatelessWidget {
               child: SizedBox(
                 height: 12,
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var i = 0; i < parts.length; i++) ...[
                       if (i > 0) const SizedBox(width: 2),
@@ -327,6 +328,7 @@ class _NoGiftsCard extends StatelessWidget {
   void _showList(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (sheet) => SafeArea(
@@ -347,7 +349,7 @@ class _NoGiftsCard extends StatelessWidget {
                 ),
               ),
               if (students.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.redeem_rounded,
                   message: ReportStrings.everyoneHasGift,
                 ),

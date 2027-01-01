@@ -90,4 +90,30 @@ void main() {
     expect(provider.fieldErrors['zip_code'], isNotNull);
     expect(provider.isSaving, isFalse);
   });
+
+  test('the teacher home list ignores the Students tab search', () async {
+    when(() => repo.list(search: 'sara'))
+        .thenAnswer((_) async => [_student(14, 4, '4A')]);
+    when(() => repo.list())
+        .thenAnswer((_) async => [_student(7, 1, '1A'), _student(14, 4, '4A')]);
+    provider.search = 'sara';
+    await provider.load();
+
+    await provider.loadAll();
+
+    expect(provider.students, hasLength(1));
+    expect(provider.all, hasLength(2));
+  });
+
+  test('showClassroom clears the search and filters to that class', () async {
+    when(() => repo.list())
+        .thenAnswer((_) async => [_student(7, 1, '1A'), _student(14, 4, '4A')]);
+    await provider.loadAll();
+    provider.search = 'sara';
+
+    provider.showClassroom(4);
+
+    expect(provider.search, isEmpty);
+    expect(provider.visible.map((s) => s.id), [14]);
+  });
 }

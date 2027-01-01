@@ -51,4 +51,22 @@ void main() {
 
     expect(await provider.addType('Mushaf'), 'This record already exists.');
   });
+
+  test('a refused date is kept for the date field', () async {
+    when(() => repo.give(7, 'Mushaf', '2027-01-02')).thenThrow(
+      ApiException(
+        code: 'VALIDATION_FAILED',
+        message: 'Please check the highlighted fields.',
+        statusCode: 422,
+        fields: const {'date': 'Cannot be in the future.'},
+      ),
+    );
+
+    final error = await provider.give(7, 'Mushaf', '2027-01-02');
+
+    expect(error, 'Cannot be in the future.');
+    expect(provider.giveErrors['date'], 'Cannot be in the future.');
+    provider.clearGiveErrors();
+    expect(provider.giveErrors, isEmpty);
+  });
 }

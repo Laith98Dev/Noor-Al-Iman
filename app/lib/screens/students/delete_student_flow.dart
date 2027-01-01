@@ -28,9 +28,7 @@ Future<void> deleteStudentFlow(BuildContext context, int studentId) async {
   final outcome = await provider.delete(studentId);
   switch (outcome) {
     case DeleteOutcome.deleted:
-      messenger.showSnackBar(
-        const SnackBar(content: Text(StudentStrings.deleted)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(StudentStrings.deleted)));
       router.pop();
     case DeleteOutcome.hasAttendance:
       if (!context.mounted) return;
@@ -40,7 +38,7 @@ Future<void> deleteStudentFlow(BuildContext context, int studentId) async {
       );
       if (markInactive == true && await provider.setActive(studentId, false)) {
         messenger.showSnackBar(
-          const SnackBar(content: Text(StudentStrings.markedInactive)),
+          SnackBar(content: Text(StudentStrings.markedInactive)),
         );
       }
     case DeleteOutcome.failed:

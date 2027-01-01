@@ -18,7 +18,7 @@ class PlaceholderView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: showAppBar ? AppBar(title: Text(title)) : null,
-      body: const EmptyState(
+      body: EmptyState(
         icon: Icons.construction_rounded,
         message: AppStrings.comingSoon,
       ),

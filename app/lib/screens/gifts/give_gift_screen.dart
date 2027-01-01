@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/data_labels.dart';
 import '../../core/constants/gift_strings.dart';
 import '../../core/constants/student_strings.dart';
 import '../../core/theme/app_colors.dart';
@@ -57,9 +58,10 @@ class _GiveGiftScreenState extends State<GiveGiftScreen> {
       firstDate: DateTime(_date.year - 1),
       lastDate: AppDates.today(),
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() => _date = picked);
       _dateText.text = AppDates.long(picked);
+      context.read<GiftProvider>().clearGiveErrors();
     }
   }
 
@@ -71,8 +73,12 @@ class _GiveGiftScreenState extends State<GiveGiftScreen> {
       AppDates.toApi(_date),
     );
     if (!mounted) return;
-    messenger.showSnackBar(SnackBar(content: Text(error ?? GiftStrings.given)));
-    if (error == null) context.pop();
+    if (error == null) {
+      messenger.showSnackBar(SnackBar(content: Text(GiftStrings.given)));
+      context.pop();
+    } else if (!context.read<GiftProvider>().giveErrors.containsKey('date')) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+    }
   }
 
   @override
@@ -82,11 +88,14 @@ class _GiveGiftScreenState extends State<GiveGiftScreen> {
     final student = current?.id == widget.studentId ? current : null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(GiftStrings.giveGift)),
+      appBar: AppBar(title: Text(GiftStrings.giveGift)),
       bottomNavigationBar: _GiveBar(
         hint: _selected == null || student == null
             ? null
-            : GiftStrings.giving(_selected!, student.firstName),
+            : GiftStrings.giving(
+                DataLabels.gift(_selected!),
+                student.firstName,
+              ),
         isSaving: gifts.isSaving,
         onGive: _selected == null ? null : _give,
       ),
@@ -136,6 +145,7 @@ class _GiveGiftScreenState extends State<GiveGiftScreen> {
               readOnly: true,
               onTap: _pickDate,
               prefixIcon: Icons.calendar_month_rounded,
+              errorText: gifts.giveErrors['date'],
             ),
           ],
         ),
@@ -217,7 +227,7 @@ class _GiftTile extends StatelessWidget {
                       GiftIcon(name: name),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
-                        name,
+                        DataLabels.gift(name),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ],

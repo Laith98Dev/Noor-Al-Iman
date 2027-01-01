@@ -1,19 +1,32 @@
+import '../l10n/l10n.dart';
+
 class AuthStrings {
   AuthStrings._();
 
-  static const welcomeBack = 'Welcome back';
-  static const signInToContinue = 'Sign in to continue';
-  static const iAmA = 'I am a';
-  static const email = 'Email';
-  static const password = 'Password';
-  static const signIn = 'Sign in';
-  static const forgotPassword = 'Forgot password?';
-  static const forgotPasswordHelp =
-      'Please contact the center admin to reset your password.';
-  static const staffAccounts =
-      'Staff accounts are created by the center admin.';
-  static const wrongLogin = 'Email, password or role is not correct';
-  static const passwordHint = 'Enter your password';
+  static String get welcomeBack => tr('Welcome back', 'أهلًا بعودتك');
+  static String get signInToContinue =>
+      tr('Sign in to continue', 'سجّل الدخول للمتابعة');
+  static String get iAmA => tr('I am a', 'أنا');
+  static String get email => tr('Email', 'البريد الإلكتروني');
+  static String get password => tr('Password', 'كلمة المرور');
+  static String get signIn => tr('Sign in', 'تسجيل الدخول');
+  static String get forgotPassword =>
+      tr('Forgot password?', 'نسيت كلمة المرور؟');
+  static String get forgotPasswordHelp => tr(
+    'Please contact the center admin to reset your password.',
+    'تواصل مع مدير المركز لإعادة تعيين كلمة المرور.',
+  );
+  static String get staffAccounts => tr(
+    'Staff accounts are created by the center admin.',
+    'حسابات الموظفين يُنشئها مدير المركز.',
+  );
+  static String get wrongLogin => tr(
+    'Email, password or role is not correct',
+    'البريد الإلكتروني أو كلمة المرور أو الدور غير صحيح',
+  );
+  static String get passwordHint =>
+      tr('Enter your password', 'أدخل كلمة المرور');
   static const emailHint = 'name@nooraliman.jo';
-  static const showPassword = 'Show password';
+  static String get showPassword => tr('Show password', 'إظهار كلمة المرور');
+  static String get hidePassword => tr('Hide password', 'إخفاء كلمة المرور');
 }

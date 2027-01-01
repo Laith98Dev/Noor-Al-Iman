@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/data_labels.dart';
 import '../../core/constants/student_strings.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
@@ -25,6 +26,9 @@ class StudentsListScreen extends StatefulWidget {
 
 class _StudentsListScreenState extends State<StudentsListScreen> {
   Timer? _debounce;
+  late final TextEditingController _search = TextEditingController(
+    text: context.read<StudentProvider>().search,
+  );
 
   @override
   void initState() {
@@ -37,10 +41,19 @@ class _StudentsListScreenState extends State<StudentsListScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _search.dispose();
     super.dispose();
   }
 
+  void _clearSearch() {
+    _debounce?.cancel();
+    _search.clear();
+    context.read<StudentProvider>().setSearch('');
+    setState(() {});
+  }
+
   void _onSearch(String value) {
+    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(
       const Duration(milliseconds: 350),
@@ -54,7 +67,7 @@ class _StudentsListScreenState extends State<StudentsListScreen> {
     final isAdmin = context.watch<AuthProvider>().role == UserRole.admin;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(StudentStrings.students)),
+      appBar: AppBar(title: Text(StudentStrings.students)),
       floatingActionButton: isAdmin
           ? FloatingActionButton(
               tooltip: StudentStrings.addStudent,
@@ -72,11 +85,19 @@ class _StudentsListScreenState extends State<StudentsListScreen> {
               AppSpacing.sm,
             ),
             child: TextField(
+              controller: _search,
               onChanged: _onSearch,
               textInputAction: TextInputAction.search,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: StudentStrings.searchHint,
-                prefixIcon: Icon(Icons.search_rounded),
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: StudentStrings.clearSearch,
+                        onPressed: _clearSearch,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
               ),
             ),
           ),
@@ -211,7 +232,9 @@ class _StudentTile extends StatelessWidget {
         StudentStrings.classLine(student.classroom!.name),
       if (!student.isActive) StudentStrings.inactive,
       if (student.lastMemorization != null)
-        StudentStrings.lastSurah(student.lastMemorization!.surahName),
+        StudentStrings.lastSurah(
+          DataLabels.surah(student.lastMemorization!.surahName),
+        ),
     ];
     return PersonTile(
       initials: student.initials,

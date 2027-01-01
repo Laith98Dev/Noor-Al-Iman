@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/data_labels.dart';
 import '../../../core/constants/gift_strings.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -41,10 +42,7 @@ class _GiftsTabState extends State<GiftsTab> {
       hasData: gifts != null,
       onRetry: _load,
       builder: (_) => gifts!.isEmpty
-          ? const EmptyState(
-              icon: Icons.redeem_rounded,
-              message: GiftStrings.noGifts,
-            )
+          ? EmptyState(icon: Icons.redeem_rounded, message: GiftStrings.noGifts)
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
@@ -94,7 +92,10 @@ class _GiftRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(gift.giftName, style: textTheme.titleMedium),
+                  Text(
+                    DataLabels.gift(gift.giftName),
+                    style: textTheme.titleMedium,
+                  ),
                   Text(
                     '${GiftStrings.givenBy(gift.teacher.name)} · '
                     '${AppDates.shortFromApi(gift.date)}',
