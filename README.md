@@ -6,7 +6,7 @@ records get lost and supervisors can't easily see how a classroom is doing. This
 the daily work of the center into one shared system that every staff member can reach
 from their phone.
 
-This is our project for **Special Topics in Computer Science (Flutter and Dart Programming)**
+This is our project for **Special Topics in Software Engineering (Flutter and Dart Programming)**
 at Amman Arab University, supervised by Ala Ali Hamel Abu Thawabeh.
 
 ## What the app does
